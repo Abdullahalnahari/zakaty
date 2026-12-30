@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة الزكاة الشاملة - جميع الدول</title>
+    <style>
+        :root {
+            --bg: #0b0c10;
+            --card: #15171f;
+            --gold: #d4a843;
+            --gold-light: #f0d78c;
+            --text: #eaeaea;
+            --text2: #9a9a9a;
+            --border: #2a2d37;
+            --green: #2ecc71;
+            --red: #e74c3c;
+            --radius: 16px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(ellipse at 30% 20%, rgba(212,168,67,0.05) 0%, transparent 60%);
+        }
+        .container {
+            max-width: 850px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 10px;
+        }
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 900;
+            color: var(--gold);
+            letter-spacing: -1px;
+            text-shadow: 0 0 20px rgba(212,168,67,0.3);
+        }
+        .header .sub {
+            color: var(--text2);
+            font-size: 1rem;
+        }
+
+        /* Live ticker */
+        .ticker {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: var(--shadow);
+        }
+        .gold-live {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            color: var(--gold-light);
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--green);
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+        }
+        .status-dot.offline { background: var(--red); animation: none; }
+        @keyframes pulse { 0%{opacity:1;} 50%{opacity:0.3;} 100%{opacity:1;} }
+        .refresh-btn {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .refresh-btn:hover { background: rgba(212,168,67,0.15); }
+
+        /* Main Card */
+        .main-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        select, input {
+            background: #0f1119;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            width: 100%;
+            transition: 0.2s;
+            outline: none;
+        }
+        select:focus, input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212,168,67,0.1);
+        }
+        .currency-rate-box {
+            background: #0f1119;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .currency-rate-box .rate-value {
+            font-weight: 700;
+            color: var(--gold-light);
+        }
+        .yemen-options {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .yemen-options button {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .yemen-options button.active {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: rgba(212,168,67,0.1);
+        }
+        .yemen-options .small {
+            font-size: 0.7rem;
+            color: var(--text2);
+            display: block;
+        }
+
+        /* Calculator section */
+        .calc-section {
+            background: #0f1119;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+        .btn-calc {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #b38a2e, #d4a843);
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            color: #121212;
+            margin-top: 10px;
+            transition: 0.3s;
+            letter-spacing: 0.5px;
+        }
+        .btn-calc:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212,168,67,0.3);
+        }
+        .btn-calc:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result-box {
+            margin-top: 16px;
+            background: #15171f;
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            display: none;
+        }
+        .result-box .title {
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .result-item:last-child { border-bottom: none; }
+        .result-item .label { color: var(--text2); }
+        .result-item .value { font-weight: 700; color: var(--text); }
+        .highlight-value { color: var(--gold-light) !important; font-size: 1.2rem; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e1e1e;
+            border: 1px solid var(--gold);
+            color: var(--text);
+            padding: 12px 24px;
+            border-radius: 30px;
+            z-index: 999;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            animation: fadeInUp 0.3s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🕌 حاسبة الزكاة الشاملة</h1>
+            <div class="sub">اختر الدولة ونوع الزكاة - أسعار الذهب مباشرة</div>
+        </div>
+
+        <!-- Live Gold Ticker -->
+        <div class="ticker">
+            <div class="gold-live">
+                <span class="status-dot" id="statusDot"></span>
+                سعر الذهب: <span id="goldUsdDisplay">--</span> دولار/غرام
+            </div>
+            <button class="refresh-btn" onclick="refreshPrices()">🔄 تحديث الأسعار</button>
+        </div>
+
+        <!-- Main Settings Card -->
+        <div class="main-card">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>🌍 الدولة</label>
+                    <select id="countrySelect" onchange="onCountryChange()"></select>
+                </div>
+                <div class="form-group" id="yemenCityGroup" style="display:none;">
+                    <label>📍 سعر الصرف (اليمن)</label>
+                    <div class="yemen-options">
+                        <button id="btnSanaa" onclick="selectYemenCity('sanaa')">🏙️ صنعاء <span class="small">~530 YER</span></button>
+                        <button id="btnAden" onclick="selectYemenCity('aden')">🌊 عدن <span class="small">~1600 YER</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="currency-rate-box" id="rateBox">
+                <span>💱 سعر الصرف:</span>
+                <span class="rate-value" id="rateDisplay">--</span>
+                <span style="color:var(--text2);"> (1 USD = <span id="localCurrencyPerUSD">--</span> <span id="currencyCode">--</span>)</span>
+                <span style="font-size:0.8rem; color:var(--text2);" id="rateSource"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>🧾 نوع الزكاة</label>
+                    <select id="zakatType" onchange="onZakatTypeChange()">
+                        <option value="money">💰 المال (نقد / عروض تجارة)</option>
+                        <option value="gold">🥇 زكاة الذهب</option>
+                        <option value="sheep">🐑 الأغنام</option>
+                        <option value="cows">🐄 الأبقار</option>
+                        <option value="camels">🐪 الإبل</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Dynamic Input Section -->
+            <div class="calc-section" id="calcInputSection">
+                <div id="inputMoney" class="input-group">
+                    <label>💰 المبلغ الخاضع للزكاة</label>
+                    <input type="number" id="wealthAmount" placeholder="أدخل المبلغ الإجمالي" min="0">
+                </div>
+                <div id="inputGold" class="input-group" style="display:none;">
+                    <label>⚖️ وزن الذهب (بالغرام)</label>
+                    <input type="number" id="goldGrams" placeholder="أدخل وزن الذهب الكلي" min="0">
+                </div>
+                <div id="inputAnimals" class="input-group" style="display:none;">
+                    <label>🐾 عدد الرؤوس</label>
+                    <input type="number" id="animalCount" placeholder="أدخل عدد الأنعام" min="0">
+                </div>
+                <button class="btn-calc" id="btnCalc" onclick="calculate()">✨ احسب الزكاة</button>
+                <div class="result-box" id="resultBox"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== DATA ==========
+        const countries = [
+            // اليمن أولاً
+            { code: 'YEM', name: 'اليمن', currency: 'YER', iso: 'YER', api: false, manualRate: null, yemen: true },
+            // الدول العربية
+            { code: 'SAU', name: 'السعودية', currency: 'SAR', iso: 'SAR', api: true },
+            { code: 'ARE', name: 'الإمارات', currency: 'AED', iso: 'AED', api: true },
+            { code: 'KWT', name: 'الكويت', currency: 'KWD', iso: 'KWD', api: true },
+            { code: 'QAT', name: 'قطر', currency: 'QAR', iso: 'QAR', api: true },
+            { code: 'BHR', name: 'البحرين', currency: 'BHD', iso: 'BHD', api: true },
+            { code: 'OMN', name: 'عُمان', currency: 'OMR', iso: 'OMR', api: true },
+            { code: 'JOR', name: 'الأردن', currency: 'JOD', iso: 'JOD', api: true },
+            { code: 'LBN', name: 'لبنان', currency: 'LBP', iso: 'LBP', api: true, manualRate: 89500 },
+            { code: 'SYR', name: 'سوريا', currency: 'SYP', iso: 'SYP', api: false, manualRate: 14750 },
+            { code: 'IRQ', name: 'العراق', currency: 'IQD', iso: 'IQD', api: true, manualRate: 1310 },
+            { code: 'EGY', name: 'مصر', currency: 'EGP', iso: 'EGP', api: true },
+            { code: 'SDN', name: 'السودان', currency: 'SDG', iso: 'SDG', api: false, manualRate: 600 },
+            { code: 'LBY', name: 'ليبيا', currency: 'LYD', iso: 'LYD', api: true },
+            { code: 'TUN', name: 'تونس', currency: 'TND', iso: 'TND', api: true },
+            { code: 'DZA', name: 'الجزائر', currency: 'DZD', iso: 'DZD', api: true },
+            { code: 'MAR', name: 'المغرب', currency: 'MAD', iso: 'MAD', api: true },
+            { code: 'MRT', name: 'موريتانيا', currency: 'MRU', iso: 'MRU', api: false, manualRate: 350 },
+            { code: 'DJI', name: 'جيبوتي', currency: 'DJF', iso: 'DJF', api: true },
+            { code: 'SOM', name: 'الصومال', currency: 'SOS', iso: 'SOS', api: false, manualRate: 25000 },
+            { code: 'COM', name: 'جزر القمر', currency: 'KMF', iso: 'KMF', api: true },
+            { code: 'PSE', name: 'فلسطين', currency: 'ILS', iso: 'ILS', api: true },
+            // دول إسلامية أخرى
+            { code: 'TUR', name: 'تركيا', currency: 'TRY', iso: 'TRY', api: true },
+            { code: 'IRN', name: 'إيران', currency: 'IRR', iso: 'IRR', api: false, manualRate: 600000 },
+            { code: 'PAK', name: 'باكستان', currency: 'PKR', iso: 'PKR', api: true },
+            { code: 'IDN', name: 'إندونيسيا', currency: 'IDR', iso: 'IDR', api: true },
+            { code: 'MYS', name: 'ماليزيا', currency: 'MYR', iso: 'MYR', api: true },
+            { code: 'NGA', name: 'نيجيريا', currency: 'NGN', iso: 'NGN', api: true },
+            { code: 'BGD', name: 'بنغلاديش', currency: 'BDT', iso: 'BDT', api: true },
+            { code: 'KAZ', name: 'كازاخستان', currency: 'KZT', iso: 'KZT', api: true },
+            { code: 'UZB', name: 'أوزبكستان', currency: 'UZS', iso: 'UZS', api: true },
+            { code: 'AFG', name: 'أفغانستان', currency: 'AFN', iso: 'AFN', api: true },
+        ];
+
+        // State
+        let goldPriceUSD = 85; // fallback
+        let exchangeRatesCache = {}; // filled from API
+        let selectedCountry = null;
+        let selectedYemenCity = null; // 'sanaa' or 'aden'
+        let isOnline = false;
+        let currentZakatType = 'money';
+
+        // Yemen rates
+        const YEMEN_RATES = { sanaa: 530, aden: 1600 };
+
+        // DOM elements
+        const $ = id => document.getElementById(id);
+        const dom = {
+            statusDot: $('statusDot'),
+            goldUsdDisplay: $('goldUsdDisplay'),
+            countrySelect: $('countrySelect'),
+            yemenCityGroup: $('yemenCityGroup'),
+            btnSanaa: $('btnSanaa'),
+            btnAden: $('btnAden'),
+            rateDisplay: $('rateDisplay'),
+            localCurrencyPerUSD: $('localCurrencyPerUSD'),
+            currencyCode: $('currencyCode'),
+            rateSource: $('rateSource'),
+            zakatType: $('zakatType'),
+            wealthAmount: $('wealthAmount'),
+            goldGrams: $('goldGrams'),
+            animalCount: $('animalCount'),
+            inputMoney: $('inputMoney'),
+            inputGold: $('inputGold'),
+            inputAnimals: $('inputAnimals'),
+            btnCalc: $('btnCalc'),
+            resultBox: $('resultBox'),
+        };
+
+        // ========== INITIALIZATION ==========
+        function init() {
+            populateCountryDropdown();
+            // set Yemen as default selected
+            dom.countrySelect.value = 'YEM';
+            onCountryChange();
+            onZakatTypeChange();
+            // Try load cached
+            loadCache();
+            updateGoldDisplay();
+            refreshPrices();
+            // Periodic refresh
+            setInterval(refreshPrices, 30 * 60 * 1000);
+        }
+
+        function populateCountryDropdown() {
+            let html = '';
+            countries.forEach(c => {
+                html += `<option value="${c.code}">${c.name} (${c.currency})</option>`;
+            });
+            dom.countrySelect.innerHTML = html;
+        }
+
+        function getCountryByCode(code) {
+            return countries.find(c => c.code === code);
+        }
+
+        // ========== EVENT HANDLERS ==========
+        function onCountryChange() {
+            const code = dom.countrySelect.value;
+            const country = getCountryByCode(code);
+            selectedCountry = country;
+            selectedYemenCity = null;
+
+            // Yemen city selection
+            if (country.yemen) {
+                dom.yemenCityGroup.style.display = 'block';
+                dom.btnSanaa.classList.remove('active');
+                dom.btnAden.classList.remove('active');
+                // default city sanaa
+                selectYemenCity('sanaa');
+            } else {
+                dom.yemenCityGroup.style.display = 'none';
+                updateRateDisplay();
+            }
+            updateInputCurrency();
+            clearResults();
+        }
+
+        function selectYemenCity(city) {
+            selectedYemenCity = city;
+            dom.btnSanaa.classList.toggle('active', city === 'sanaa');
+            dom.btnAden.classList.toggle('active', city === 'aden');
+            updateRateDisplay();
+            updateInputCurrency();
+            clearResults();
+        }
+
+        function onZakatTypeChange() {
+            currentZakatType = dom.zakatType.value;
+            // Show relevant input
+            dom.inputMoney.style.display = currentZakatType === 'money' ? 'block' : 'none';
+            dom.inputGold.style.display = currentZakatType === 'gold' ? 'block' : 'none';
+            dom.inputAnimals.style.display = (currentZakatType === 'sheep' || currentZakatType === 'cows' || currentZakatType === 'camels') ? 'block' : 'none';
+            clearResults();
+        }
+
+        function updateInputCurrency() {
+            if (!selectedCountry) return;
+            const cur = getCurrentCurrency();
+            dom.wealthAmount.placeholder = `المبلغ بـ ${cur}`;
+        }
+
+        function getCurrentCurrency() {
+            if (!selectedCountry) return '';
+            return selectedCountry.currency;
+        }
+
+        function getCurrentExchangeRate() {
+            if (!selectedCountry) return null;
+            if (selectedCountry.yemen) {
+                return selectedYemenCity === 'sanaa' ? YEMEN_RATES.sanaa : YEMEN_RATES.aden;
+            }
+            if (selectedCountry.api && exchangeRatesCache[selectedCountry.iso]) {
+                return exchangeRatesCache[selectedCountry.iso];
+            }
+            if (selectedCountry.manualRate) return selectedCountry.manualRate;
+            // Fallback
+            return 1;
+        }
+
+        function updateRateDisplay() {
+            if (!selectedCountry) {
+                dom.rateDisplay.textContent = '--';
+                dom.localCurrencyPerUSD.textContent = '--';
+                dom.currencyCode.textContent = '--';
+                dom.rateSource.textContent = '';
+                return;
+            }
+            const rate = getCurrentExchangeRate();
+            const currency = selectedCountry.currency;
+            dom.rateDisplay.textContent = `1 USD = ${rate.toLocaleString('ar-SA')} ${currency}`;
+            dom.localCurrencyPerUSD.textContent = rate.toLocaleString('ar-SA');
+            dom.currencyCode.textContent = currency;
+
+            if (selectedCountry.yemen) {
+                dom.rateSource.textContent = `(صرف ${selectedYemenCity === 'sanaa' ? 'صنعاء' : 'عدن'} - تقديري)`;
+            } else if (!selectedCountry.api && selectedCountry.manualRate) {
+                dom.rateSource.textContent = '(سعر تقريبي)';
+            } else if (selectedCountry.api && exchangeRatesCache[selectedCountry.iso]) {
+                dom.rateSource.textContent = '(مباشر)';
+            } else {
+                dom.rateSource.textContent = '(غير متاح)';
+            }
+        }
+
+        function updateGoldDisplay() {
+            dom.goldUsdDisplay.textContent = goldPriceUSD.toFixed(2);
+        }
+
+        function clearResults() {
+            dom.resultBox.style.display = 'none';
+            dom.resultBox.innerHTML = '';
+        }
+
+        // ========== API CALLS ==========
+        async function fetchGoldPrice() {
+            try {
+                const resp = await fetch('https://api.metals.live/v1/spot/gold', { signal: AbortSignal.timeout(5000) });
+                const data = await resp.json();
+                if (Array.isArray(data) && data[0]?.price) {
+                    const price = parseFloat(data[0].price);
+                    if (price > 100) return Math.round((price / 31.1035) * 100) / 100;
+                }
+            } catch (e) {}
+            try {
+                const resp = await fetch('https://api.gold-api.com/price', { signal: AbortSignal.timeout(5000) });
+                const data = await resp.json();
+                if (data.price) {
+                    const price = parseFloat(data.price);
+                    if (price > 100) return Math.round((price / 31.1035) * 100) / 100;
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        async function fetchExchangeRates() {
+            // Get list of API-supported currencies
+            const apiCurrencies = countries.filter(c => c.api && !c.yemen).map(c => c.iso);
+            if (apiCurrencies.length === 0) return;
+            const symbols = apiCurrencies.join(',');
+            try {
+                const resp = await fetch(`https://api.frankfurter.app/latest?from=USD&to=${symbols}`, { signal: AbortSignal.timeout(8000) });
+                const data = await resp.json();
+                if (data.rates) {
+                    for (const [key, value] of Object.entries(data.rates)) {
+                        exchangeRatesCache[key] = Math.round(value * 100) / 100;
+                    }
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        async function refreshPrices() {
+            dom.statusDot.classList.add('offline');
+            const [gold, ratesOk] = await Promise.all([fetchGoldPrice(), fetchExchangeRates()]);
+            if (gold) {
+                goldPriceUSD = gold;
+                isOnline = true;
+                dom.statusDot.classList.remove('offline');
+            } else {
+                isOnline = false;
+            }
+            if (ratesOk) isOnline = true;
+            updateGoldDisplay();
+            updateRateDisplay();
+            saveCache();
+        }
+
+        // ========== CACHE ==========
+        function saveCache() {
+            try {
+                localStorage.setItem('zakat_v2', JSON.stringify({
+                    gold: goldPriceUSD,
+                    rates: exchangeRatesCache,
+                    online: isOnline,
+                    time: Date.now()
+                }));
+            } catch (e) {}
+        }
+        function loadCache() {
+            try {
+                const raw = localStorage.getItem('zakat_v2');
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    if (data.gold) goldPriceUSD = data.gold;
+                    if (data.rates) exchangeRatesCache = data.rates;
+                    if (data.online) isOnline = data.online;
+                }
+            } catch (e) {}
+        }
+
+        // ========== CALCULATION LOGIC ==========
+        function calculate() {
+            if (!selectedCountry) {
+                alert('الرجاء اختيار الدولة');
+                return;
+            }
+            if (selectedCountry.yemen && !selectedYemenCity) {
+                alert('الرجاء اختيار صرف صنعاء أو عدن');
+                return;
+            }
+
+            const rate = getCurrentExchangeRate();
+            if (!rate || rate <= 0) {
+                alert('سعر الصرف غير متوفر');
+                return;
+            }
+
+            const goldLocal = goldPriceUSD * rate;
+            const currency = selectedCountry.currency;
+
+            let resultHTML = `<div class="title">📋 نتيجة الزكاة</div>`;
+            resultHTML += `<div class="result-item"><span class="label">سعر الذهب المحلي</span><span class="value">${goldLocal.toFixed(2)} ${currency}/غرام</span></div>`;
+
+            if (currentZakatType === 'money') {
+                const amount = parseFloat(dom.wealthAmount.value);
+                if (isNaN(amount) || amount < 0) { alert('أدخل مبلغاً صحيحاً'); return; }
+                const nisab = goldLocal * 85;
+                resultHTML += `<div class="result-item"><span class="label">نصاب المال (85 غرام ذهب)</span><span class="value">${nisab.toFixed(2)} ${currency}</span></div>`;
+                if (amount >= nisab) {
+                    const zakat = amount * 0.025;
+                    resultHTML += `<div class="result-item"><span class="label">الزكاة الواجبة (2.5%)</span><span class="value highlight-value">${zakat.toFixed(2)} ${currency}</span></div>`;
+                } else {
+                    resultHTML += `<div class="result-item"><span class="label">الزكاة</span><span class="value" style="color:var(--red)">لا تجب الزكاة (لم يبلغ النصاب)</span></div>`;
+                }
+            } else if (currentZakatType === 'gold') {
+                const grams = parseFloat(dom.goldGrams.value);
+                if (isNaN(grams) || grams < 0) { alert('أدخل وزناً صحيحاً'); return; }
+                const nisabGold = 85;
+                resultHTML += `<div class="result-item"><span class="label">نصاب الذهب</span><span class="value">${nisabGold} غرام</span></div>`;
+                if (grams >= nisabGold) {
+                    const zakatGrams = grams * 0.025;
+                    const zakatValue = zakatGrams * goldLocal;
+                    resultHTML += `<div class="result-item"><span class="label">زكاة الذهب (2.5%)</span><span class="value highlight-value">${zakatGrams.toFixed(3)} غرام (≈ ${zakatValue.toFixed(2)} ${currency})</span></div>`;
+                } else {
+                    resultHTML += `<div class="result-item"><span class="label">الزكاة</span><span class="value" style="color:var(--red)">لا تجب الزكاة</span></div>`;
+                }
+            } else if (currentZakatType === 'sheep') {
+                const count = parseInt(dom.animalCount.value);
+                if (isNaN(count) || count < 0) { alert('أدخل عدداً صحيحاً'); return; }
+                resultHTML += `<div class="result-item"><span class="label">عدد الأغنام</span><span class="value">${count}</span></div>`;
+                resultHTML += `<div class="result-item"><span class="label">الزكاة</span><span class="value">${getSheepZakat(count)}</span></div>`;
+            } else if (currentZakatType === 'cows') {
+                const count = parseInt(dom.animalCount.value);
+                if (isNaN(count) || count < 0) { alert('أدخل عدداً صحيحاً'); return; }
+                resultHTML += `<div class="result-item"><span class="label">عدد الأبقار</span><span class="value">${count}</span></div>`;
+                resultHTML += `<div class="result-item"><span class="label">الزكاة</span><span class="value">${getCowZakat(count)}</span></div>`;
+            } else if (currentZakatType === 'camels') {
+                const count = parseInt(dom.animalCount.value);
+                if (isNaN(count) || count < 0) { alert('أدخل عدداً صحيحاً'); return; }
+                resultHTML += `<div class="result-item"><span class="label">عدد الإبل</span><span class="value">${count}</span></div>`;
+                resultHTML += `<div class="result-item"><span class="label">الزكاة</span><span class="value">${getCamelZakat(count)}</span></div>`;
+            }
+
+            dom.resultBox.innerHTML = resultHTML;
+            dom.resultBox.style.display = 'block';
+        }
+
+        function getSheepZakat(count) {
+            if (count < 40) return 'لا زكاة';
+            if (count <= 120) return 'شاة واحدة';
+            if (count <= 200) return 'شاتان';
+            if (count <= 399) return 'ثلاث شياه';
+            if (count === 400) return 'أربع شياه';
+            // above 400: in each 100, one sheep
+            const hundreds = Math.floor(count / 100);
+            return `${hundreds} شاة (في كل 100 شاة)`;
+        }
+
+        function getCowZakat(count) {
+            if (count < 30) return 'لا زكاة';
+            if (count <= 39) return 'تبيع (عجل عمره سنة)';
+            if (count <= 59) return 'مسنة (عمرها سنتان)';
+            if (count <= 69) return 'تبيعان';
+            if (count <= 79) return 'مسنة + تبيع';
+            if (count <= 89) return 'مسنتان';
+            if (count <= 99) return 'ثلاثة أتبعة';
+            if (count <= 109) return 'مسنة + تبيعان';
+            if (count <= 119) return 'مسنتان + تبيع';
+            if (count === 120) return 'ثلاث مسنات أو أربعة أتبعة';
+            // قاعدة: في كل 30 تبيع، وفي كل 40 مسنة
+            return 'يُحسب حسب القاعدة: لكل 30 تبيع، لكل 40 مسنة';
+        }
+
+        function getCamelZakat(count) {
+            if (count < 5) return 'لا زكاة';
+            if (count <= 9) return 'شاة واحدة';
+            if (count <= 14) return 'شاتان';
+            if (count <= 19) return 'ثلاث شياه';
+            if (count <= 24) return 'أربع شياه';
+            if (count <= 35) return 'بنت مخاض (أنثى عمرها سنة)';
+            if (count <= 45) return 'بنت لبون (عمرها سنتان)';
+            if (count <= 60) return 'حقة (عمرها 3 سنوات)';
+            if (count <= 75) return 'جذعة (عمرها 4 سنوات)';
+            if (count <= 90) return 'بنتا لبون';
+            if (count <= 120) return 'حقتان';
+            if (count <= 129) return 'ثلاث بنات لبون';
+            return 'يُحسب حسب القاعدة: لكل 40 بنت لبون، لكل 50 حقة';
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>

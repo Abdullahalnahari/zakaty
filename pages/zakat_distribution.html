@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مصارف الزكاة والتقويم الهجري | Distribution & Hijri Calendar</title>
+    <meta name="description" content="توزيع الزكاة حسب المصارف الشرعية وتحويل التاريخ إلى هجري وحساب موعد الزكاة القادم">
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #0a0a0a;
+            --card2: #111111;
+            --gold: #d4a843;
+            --gold-light: #f0d78c;
+            --gold-bright: #ffd700;
+            --text: #ffffff;
+            --text2: #aaaaaa;
+            --border: #222222;
+            --green: #2ecc71;
+            --red: #e74c3c;
+            --radius: 16px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.5);
+            --glow: 0 0 20px rgba(212,168,67,0.2);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            background-image: radial-gradient(ellipse at 30% 20%, rgba(212,168,67,0.03) 0%, transparent 60%);
+            padding: 10px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding: 10px; }
+        .header { text-align: center; padding: 10px; }
+        .header h1 { font-size: 2rem; font-weight: 900; color: var(--gold-bright); text-shadow: var(--glow); }
+        .header .sub { color: var(--text2); font-size: 0.85rem; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+        .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; padding: 8px 16px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; transition: 0.3s; display: inline-flex; align-items: center; gap: 4px; }
+        .btn-outline:hover { background: rgba(212,168,67,0.1); }
+        .tab-nav { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px; }
+        .tab-btn { flex: 1; padding: 10px; background: transparent; border: none; color: var(--text2); cursor: pointer; border-radius: 10px; font-weight: 600; font-family: inherit; font-size: 0.9rem; transition: 0.3s; }
+        .tab-btn.active { background: var(--gold); color: #000; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
+        .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+        .form-group { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+        input, select {
+            background: #111; border: 1px solid var(--border); color: var(--text);
+            padding: 9px 11px; border-radius: 10px; font-size: 0.9rem; font-family: inherit; width: 100%; outline: none;
+            transition: 0.2s;
+        }
+        input:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 10px rgba(212,168,67,0.1); }
+        .btn { padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; border: none; font-family: inherit; transition: 0.3s; font-size: 0.9rem; }
+        .btn-gold { background: linear-gradient(135deg, #b38a2e, #d4a843); color: #000; }
+        .btn-gold:hover { box-shadow: var(--glow); transform: translateY(-2px); }
+        .btn-sm { padding: 6px 12px; font-size: 0.75rem; }
+        .result-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+        .highlight { color: var(--gold-bright); font-weight: 700; }
+        canvas { max-width: 100%; margin: 0 auto; display: block; }
+        .slider-group { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .slider-group span { font-size: 0.8rem; }
+        .slider-group input[type=range] { flex: 1; accent-color: var(--gold); }
+        .note { font-size: 0.7rem; color: var(--text2); margin-top: 2px; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111; border: 1px solid var(--gold); color: var(--text); padding: 10px 20px; border-radius: 30px; z-index: 9999; animation: toast 3s ease forwards; }
+        @keyframes toast { 0%{opacity:0;transform:translateX(-50%) translateY(20px);} 10%{opacity:1;transform:translateX(-50%) translateY(0);} 80%{opacity:1;} 100%{opacity:0;} }
+        @media print {
+            body { background: white; color: black; }
+            .top-bar, .btn, .tab-nav, .form-row, select, input { display: none !important; }
+            .card { border: none; }
+        }
+    </style>
+    <meta name="theme-color" content="#d4a843">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/api.js"></script>
+</head>
+<body>
+    <div class="container">
+    <nav class="zakaty-subnav" aria-label="التنقل بين حاسبات زكاتي">
+        <a href="../index.html" class="zakaty-back-btn">🏠 الرئيسية</a>
+        <div class="zakaty-quick-links">
+            <a href="zakat_fitr.html">🌙 الفطر</a> <a href="zakat_advanced.html">🌾 الزروع والركاز</a> <a href="zakat_business.html">🏢 الشركات</a> <a href="zakat_debts.html">💳 الديون</a> <a href="zakat_distribution.html" class="active">📊 المصارف</a> <a href="zakat_infographic.html">📸 إنفوجرافيك</a> <a href="zakat_faq_debt.html">❓ أسئلة شائعة</a> <a href="currency_converter.html">💱 محول العملات</a> <a href="gold_table.html">🪙 أسعار الذهب</a>
+        </div>
+    </nav>
+        <div class="header">
+            <h1>📊📅 مصارف الزكاة والتقويم الهجري</h1>
+            <div class="sub">توزيع الزكاة حسب المصارف الشرعية • تحويل التاريخ وحساب الحول</div>
+        </div>
+
+        <div class="top-bar">
+            <a href="../index.html" class="btn-outline">↩️ العودة للحاسبة الرئيسية</a>
+        </div>
+
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('distribution')">📊 توزيع المصارف</button>
+            <button class="tab-btn" onclick="switchTab('calendar')">📅 التقويم وحساب الحول</button>
+        </div>
+
+        <!-- تبويب توزيع المصارف -->
+        <div class="tab-content active" id="tabDistribution">
+            <div class="card">
+                <div class="form-group">
+                    <label>💰 إجمالي مبلغ الزكاة</label>
+                    <input type="number" id="totalZakat" placeholder="أدخل مبلغ الزكاة" min="0" step="any" oninput="updateDistribution()">
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:20px;">
+                    <div style="flex:1; min-width:250px;">
+                        <canvas id="pieChart" width="300" height="300"></canvas>
+                    </div>
+                    <div style="flex:1; min-width:250px;" id="slidersContainer"></div>
+                </div>
+                <div id="distributionResult" style="margin-top:10px;"></div>
+            </div>
+        </div>
+
+        <!-- تبويب التقويم الهجري -->
+        <div class="tab-content" id="tabCalendar">
+            <div class="card">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>📅 تاريخ آخر زكاة (ميلادي)</label>
+                        <input type="date" id="lastZakatDate" onchange="calculateNextDue()">
+                    </div>
+                    <div class="form-group">
+                        <label>📅 التاريخ الميلادي اليوم</label>
+                        <input type="date" id="todayDate" onchange="calculateNextDue()">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>🕌 التاريخ الهجري التقريبي (آخر زكاة)</label>
+                        <input type="text" id="hijriLast" readonly placeholder="--">
+                    </div>
+                    <div class="form-group">
+                        <label>🕌 التاريخ الهجري اليوم</label>
+                        <input type="text" id="hijriToday" readonly placeholder="--">
+                    </div>
+                </div>
+                <div class="result-item"><span>موعد الزكاة القادم (تقريبي)</span><span class="highlight" id="nextDueDate">--</span></div>
+                <div class="result-item"><span>الأيام المتبقية</span><span id="daysLeft">--</span></div>
+                <button class="btn btn-gold btn-sm" onclick="setCalendarReminder()">⏰ تفعيل تذكير بموعد الزكاة</button>
+                <span class="note" id="reminderStatus"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+
+        // ========== TABS ==========
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+            event.target.classList.add('active');
+            if (tab === 'distribution') updateDistribution();
+            if (tab === 'calendar') {
+                if (!$('todayDate').value) $('todayDate').value = new Date().toISOString().split('T')[0];
+                if (!$('lastZakatDate').value) {
+                    const d = new Date();
+                    d.setFullYear(d.getFullYear() - 1);
+                    $('lastZakatDate').value = d.toISOString().split('T')[0];
+                }
+                calculateNextDue();
+            }
+        }
+
+        // ========== PIE CHART & DISTRIBUTION ==========
+        const defaultCategories = [
+            { name: 'الفقراء', key: 'fuqara', percent: 20, color: '#e74c3c' },
+            { name: 'المساكين', key: 'masakin', percent: 20, color: '#e67e22' },
+            { name: 'العاملين عليها', key: 'amilin', percent: 10, color: '#f1c40f' },
+            { name: 'المؤلفة قلوبهم', key: 'muallafah', percent: 5, color: '#2ecc71' },
+            { name: 'الرقاب', key: 'riqab', percent: 5, color: '#3498db' },
+            { name: 'الغارمين', key: 'gharimin', percent: 10, color: '#9b59b6' },
+            { name: 'في سبيل الله', key: 'fiSabilillah', percent: 20, color: '#1abc9c' },
+            { name: 'ابن السبيل', key: 'ibnSabil', percent: 10, color: '#e91e63' }
+        ];
+        let categories = JSON.parse(JSON.stringify(defaultCategories));
+
+        function createSliders() {
+            const container = $('slidersContainer');
+            container.innerHTML = '';
+            categories.forEach((cat, i) => {
+                const div = document.createElement('div');
+                div.className = 'slider-group';
+                div.innerHTML = `
+                    <span style="width:100px;">${cat.name} (${cat.percent}%)</span>
+                    <input type="range" min="0" max="100" value="${cat.percent}" oninput="updateSlider(${i}, this.value)">
+                    <span style="width:40px;" id="sliderValue${i}">${cat.percent}%</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateSlider(index, value) {
+            value = parseInt(value);
+            categories[index].percent = value;
+            document.getElementById('sliderValue' + index).textContent = value + '%';
+            drawPie();
+            updateDistributionResult();
+        }
+
+        function normalizePercentages() {
+            const total = categories.reduce((sum, c) => sum + c.percent, 0);
+            if (total === 0) return;
+            categories.forEach(c => c.percent = Math.round((c.percent / total) * 100));
+            const newTotal = categories.reduce((sum, c) => sum + c.percent, 0);
+            if (newTotal !== 100) categories[0].percent += (100 - newTotal);
+        }
+
+        function drawPie() {
+            const canvas = $('pieChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            const centerX = w/2, centerY = h/2, radius = Math.min(w,h)/2 - 20;
+            let startAngle = -Math.PI/2;
+            categories.forEach(cat => {
+                const sliceAngle = (cat.percent / 100) * 2 * Math.PI;
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, startAngle + sliceAngle);
+                ctx.closePath();
+                ctx.fillStyle = cat.color;
+                ctx.fill();
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                const midAngle = startAngle + sliceAngle/2;
+                const labelX = centerX + Math.cos(midAngle) * (radius * 0.7);
+                const labelY = centerY + Math.sin(midAngle) * (radius * 0.7);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 12px Cairo';
+                ctx.textAlign = 'center';
+                ctx.fillText(cat.percent + '%', labelX, labelY);
+                startAngle += sliceAngle;
+            });
+        }
+
+        function updateDistributionResult() {
+            const total = parseFloat($('totalZakat').value) || 0;
+            let html = '';
+            if (total > 0) {
+                categories.forEach(cat => {
+                    const amount = (total * cat.percent / 100).toFixed(2);
+                    html += `<div class="result-item"><span>${cat.name}</span><span>${amount} (${cat.percent}%)</span></div>`;
+                });
+            }
+            $('distributionResult').innerHTML = html || '<p style="color:var(--text2);">أدخل مبلغ الزكاة لترى التوزيع</p>';
+        }
+
+        function updateDistribution() {
+            normalizePercentages();
+            drawPie();
+            createSliders();
+            updateDistributionResult();
+        }
+
+        // ========== HIJRI CONVERTER ==========
+        function gregorianToHijri(date) {
+            const gDate = new Date(date);
+            const jd = Math.floor((gDate.getTime() / 86400000) + 2440587.5);
+            const l = jd - 1948440 + 10632;
+            const n = Math.floor((l - 1) / 10631);
+            const l2 = l - 10631 * n + 354;
+            const j = Math.floor((10985 - l2) / 5316) * Math.floor((50 * l2) / 17719) + Math.floor(l2 / 5670) * Math.floor((43 * l2) / 15238);
+            const l3 = l2 - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+            const month = Math.floor((24 * l3) / 709);
+            const day = l3 - Math.floor((709 * month) / 24);
+            const year = 30 * n + j - 30;
+            const hijriMonths = ['محرم','صفر','ربيع الأول','ربيع الثاني','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+            return `${day} ${hijriMonths[month - 1]} ${year} هـ`;
+        }
+
+        function calculateNextDue() {
+            const lastDateVal = $('lastZakatDate').value;
+            const todayVal = $('todayDate').value || new Date().toISOString().split('T')[0];
+            $('todayDate').value = todayVal;
+            if (!lastDateVal) return;
+            $('hijriLast').value = gregorianToHijri(lastDateVal);
+            $('hijriToday').value = gregorianToHijri(todayVal);
+
+            const lastDate = new Date(lastDateVal);
+            const nextDue = new Date(lastDate);
+            nextDue.setDate(nextDue.getDate() + 354);
+            $('nextDueDate').textContent = nextDue.toLocaleDateString('ar-SA') + ' (تقريبي)';
+
+            const today = new Date(todayVal);
+            const diffTime = nextDue.getTime() - today.getTime();
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            $('daysLeft').textContent = diffDays > 0 ? `${diffDays} يوم متبقي` : diffDays === 0 ? 'اليوم هو موعد الزكاة!' : 'انقضى الموعد';
+        }
+
+        function setCalendarReminder() {
+            if (!('Notification' in window)) { alert('المتصفح لا يدعم الإشعارات'); return; }
+            Notification.requestPermission().then(perm => {
+                if (perm === 'granted') {
+                    const lastDateVal = $('lastZakatDate').value;
+                    if (!lastDateVal) return;
+                    const lastDate = new Date(lastDateVal);
+                    const nextDue = new Date(lastDate);
+                    nextDue.setDate(nextDue.getDate() + 354);
+                    const now = Date.now();
+                    const delay = nextDue.getTime() - now;
+                    if (delay > 0 && delay < 2147483647) {
+                        setTimeout(() => {
+                            new Notification('🕌 تذكير الزكاة', { body: 'حان موعد إخراج الزكاة السنوية (تقريبي)' });
+                        }, delay);
+                        $('reminderStatus').textContent = '✅ تم تفعيل التذكير';
+                    } else {
+                        $('reminderStatus').textContent = 'الموعد قد انقضى أو قريب جداً';
+                    }
+                }
+            });
+        }
+
+        // Init
+        createSliders();
+        updateDistribution();
+        $('todayDate').value = new Date().toISOString().split('T')[0];
+        const oneYearAgo = new Date();
+        oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+        $('lastZakatDate').value = oneYearAgo.toISOString().split('T')[0];
+        calculateNextDue();
+    </script>
+<footer class="zakaty-footer">
+        تطبيق <strong>زكاتي</strong> مفتوح المصدر •
+        <a href="https://github.com/Abdullahalnahari/zakaty" target="_blank" rel="noopener noreferrer">GitHub</a>
+        • <a href="../index.html">العودة للرئيسية</a>
+    </footer>
+</body>
+</html>

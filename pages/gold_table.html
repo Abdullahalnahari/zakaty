@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جدول أسعار الذهب بالعيارات والجنيهات | Gold Prices Table</title>
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #0a0a0a;
+            --card2: #111111;
+            --gold: #d4a843;
+            --gold-light: #f0d78c;
+            --text: #ffffff;
+            --text2: #aaaaaa;
+            --border: #222222;
+            --radius: 16px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.5);
+            --glow: 0 0 20px rgba(212,168,67,0.2);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 10px;
+        }
+        .container { max-width: 900px; margin: 0 auto; padding: 10px; display: flex; flex-direction: column; gap: 16px; }
+        .header { text-align: center; padding: 10px; }
+        .header h1 { font-size: 2rem; font-weight: 900; color: var(--gold-light); text-shadow: var(--glow); }
+        .sub { color: var(--text2); font-size: 0.9rem; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+        .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; padding: 8px 16px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+        .form-group { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 0.85rem; font-weight: 600; }
+        select, input {
+            background: #111; border: 1px solid var(--border); color: var(--text);
+            padding: 10px 12px; border-radius: 10px; font-size: 0.95rem; font-family: inherit; width: 100%; outline: none;
+        }
+        select:focus { border-color: var(--gold); }
+        .yemen-options { display: flex; gap: 8px; margin-top: 6px; }
+        .yemen-options button { flex:1; padding:8px; border:2px solid var(--border); background:transparent; color:var(--text); border-radius:8px; cursor:pointer; font-weight:600; }
+        .yemen-options button.active { border-color: var(--gold); color: var(--gold); background: rgba(212,168,67,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        th { color: var(--gold); font-weight: 700; }
+        td { color: var(--text); }
+        .price-highlight { color: var(--gold-light); font-weight: 700; }
+        .note { font-size: 0.75rem; color: var(--text2); margin-top: 4px; }
+        .live-indicator { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text2); }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #2ecc71; display: inline-block; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%{opacity:1;} 50%{opacity:0.3;} 100%{opacity:1;} }
+    </style>
+    <meta name="theme-color" content="#d4a843">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/api.js"></script>
+</head>
+<body>
+    <div class="container">
+    <nav class="zakaty-subnav" aria-label="التنقل بين حاسبات زكاتي">
+        <a href="../index.html" class="zakaty-back-btn">🏠 الرئيسية</a>
+        <div class="zakaty-quick-links">
+            <a href="zakat_fitr.html">🌙 الفطر</a> <a href="zakat_advanced.html">🌾 الزروع والركاز</a> <a href="zakat_business.html">🏢 الشركات</a> <a href="zakat_debts.html">💳 الديون</a> <a href="zakat_distribution.html">📊 المصارف</a> <a href="zakat_infographic.html">📸 إنفوجرافيك</a> <a href="zakat_faq_debt.html">❓ أسئلة شائعة</a> <a href="currency_converter.html">💱 محول العملات</a> <a href="gold_table.html" class="active">🪙 أسعار الذهب</a>
+        </div>
+    </nav>
+        <div class="header">
+            <h1>📊 أسعار الذهب بالعيارات والجنيهات</h1>
+            <div class="sub">سعر الذهب مباشر حسب الدولة والعملة المحلية • صرف صنعاء وعدن • أسعار العملات الأجنبية بالريال اليمني</div>
+        </div>
+
+        <div class="top-bar">
+            <a href="../index.html" class="btn-outline">↩️ العودة للحاسبة الرئيسية</a>
+            <div class="live-indicator"><span class="dot" id="statusDot"></span> <span id="statusText">جاري التحميل...</span></div>
+        </div>
+
+        <div class="card">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>🌍 الدولة</label>
+                    <select id="countrySelect" onchange="onCountryChange()"></select>
+                </div>
+                <div class="form-group" id="yemenCityGroup" style="display:none;">
+                    <label>📍 صرف اليمن</label>
+                    <div class="yemen-options">
+                        <button id="btnSanaa" onclick="selectYemenCity('sanaa')">🏙️ صنعاء (530)</button>
+                        <button id="btnAden" onclick="selectYemenCity('aden')">🌊 عدن (1600)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gold Price Ticker -->
+            <div style="background:var(--card2); border-radius:12px; padding:14px; display:flex; justify-content:space-around; flex-wrap:wrap; gap:10px;">
+                <div><span style="color:var(--text2);">سعر الأونصة (دولار):</span> <span id="ouncePrice" class="price-highlight">--</span></div>
+                <div><span style="color:var(--text2);">سعر الجرام (دولار):</span> <span id="gramPrice" class="price-highlight">--</span></div>
+                <div><span style="color:var(--text2);">سعر الصرف:</span> <span id="exchangeRateDisplay" class="price-highlight">--</span></div>
+            </div>
+
+            <!-- Table: Gold by Karats -->
+            <h3 style="color:var(--gold); margin-top:10px;">🥇 أسعار الذهب بالعيارات (للجرام الواحد)</h3>
+            <table id="karatTable">
+                <thead><tr><th>العيار</th><th>نسبة الذهب</th><th>السعر (دولار)</th><th>السعر بالعملة المحلية</th></tr></thead>
+                <tbody></tbody>
+            </table>
+
+            <!-- Table: Gold Coins -->
+            <h3 style="color:var(--gold); margin-top:10px;">🪙 أسعار الجنيهات والسبائك الذهبية</h3>
+            <table id="coinsTable">
+                <thead><tr><th>النوع</th><th>الوزن (جرام)</th><th>السعر (دولار)</th><th>السعر بالعملة المحلية</th></tr></thead>
+                <tbody></tbody>
+            </table>
+
+            <!-- Foreign Currencies vs Yemeni Riyal -->
+            <h3 style="color:var(--gold); margin-top:10px;">💱 أسعار العملات الأجنبية بالريال اليمني</h3>
+            <table id="forexTable">
+                <thead><tr><th>العملة</th><th>سعر الصرف (مقابل الدولار)</th><th>سعر الشراء (YER)</th></tr></thead>
+                <tbody></tbody>
+            </table>
+            <div class="note">* الأسعار تقديرية وتحدّث دورياً. سعر الريال اليمني حسب السوق المحلي (صنعاء/عدن).</div>
+        </div>
+    </div>
+
+    <script>
+        // ========== DATA ==========
+        const countries = window.ZAKATY_DATA.COUNTRIES;
+
+        const YEMEN_RATES = window.ZAKATY_DATA.YEMEN_RATES;
+        let selectedCountry = null;
+        let selectedYemenCity = 'sanaa';
+        let goldOuncePriceUSD = 2000; // fallback
+
+        const $ = id => document.getElementById(id);
+
+        function populateDropdown() {
+            let html = '';
+            countries.forEach(c => html += `<option value="${c.code}">${c.name} (${c.currency})</option>`);
+            $('countrySelect').innerHTML = html;
+            $('countrySelect').value = 'YEM';
+            onCountryChange();
+        }
+
+        function onCountryChange() {
+            const code = $('countrySelect').value;
+            selectedCountry = countries.find(c => c.code === code);
+            if (selectedCountry.yemen) {
+                $('yemenCityGroup').style.display = 'block';
+                selectYemenCity('sanaa');
+            } else {
+                $('yemenCityGroup').style.display = 'none';
+            }
+            updateDisplay();
+        }
+
+        function selectYemenCity(city) {
+            selectedYemenCity = city;
+            $('btnSanaa').classList.toggle('active', city === 'sanaa');
+            $('btnAden').classList.toggle('active', city === 'aden');
+            updateDisplay();
+        }
+
+        function getExchangeRate() {
+            if (!selectedCountry) return 1;
+            if (selectedCountry.yemen) return YEMEN_RATES[selectedYemenCity];
+            // For other countries, use fixed rate if available, else fetch
+            return selectedCountry.rate || getLiveRate(selectedCountry.currency) || 1;
+        }
+
+        function getLiveRate(currency) {
+            // We'll keep a cache from API, but fallback to fixed.
+            const fallbacks = { SAR:3.75, AED:3.67, KWD:0.31, QAR:3.64, BHD:0.38, OMR:0.38, JOD:0.71, LBP:89500, SYP:14750, IQD:1310, EGP:48.5, SDG:600, LYD:4.8, TND:3.1, DZD:134, MAD:10, TRY:32, PKR:278, IDR:16200 };
+            return fallbacks[currency] || null;
+        }
+
+        async function fetchGoldPrice() {
+            try {
+                const resp = await fetch('https://api.metals.live/v1/spot/gold', { signal: AbortSignal.timeout(5000) });
+                const data = await resp.json();
+                if (Array.isArray(data) && data[0]?.price) {
+                    const price = parseFloat(data[0].price);
+                    if (price > 100) return price; // ounce price
+                }
+            } catch (e) {}
+            try {
+                const resp = await fetch('https://api.gold-api.com/price', { signal: AbortSignal.timeout(5000) });
+                const data = await resp.json();
+                if (data.price) {
+                    const price = parseFloat(data.price);
+                    if (price > 100) return price; // ounce
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        async function fetchLiveRates() {
+            // Fetch EUR, etc. for forex table
+            try {
+                const resp = await fetch('https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,CHF,JPY,CNY', { signal: AbortSignal.timeout(5000) });
+                const data = await resp.json();
+                if (data.rates) return data.rates;
+            } catch(e) {}
+            return { EUR: 0.92, GBP: 0.79, CHF: 0.90, JPY: 149, CNY: 7.2 };
+        }
+
+        function updateDisplay() {
+            if (!selectedCountry) return;
+            const rate = getExchangeRate();
+            const currency = selectedCountry.currency;
+            const gramPriceUSD = goldOuncePriceUSD / 31.1035;
+            $('ouncePrice').textContent = goldOuncePriceUSD.toFixed(2) + ' USD';
+            $('gramPrice').textContent = gramPriceUSD.toFixed(2) + ' USD';
+            $('exchangeRateDisplay').textContent = `1 USD = ${rate.toLocaleString()} ${currency}`;
+
+            // Karats table
+            const karats = [
+                { karat: 24, purity: 1.0 },
+                { karat: 22, purity: 22/24 },
+                { karat: 21, purity: 21/24 },
+                { karat: 18, purity: 18/24 }
+            ];
+            let karatHTML = '';
+            karats.forEach(k => {
+                const priceUSD = gramPriceUSD * k.purity;
+                const priceLocal = priceUSD * rate;
+                karatHTML += `<tr>
+                    <td>${k.karat} قيراط</td>
+                    <td>${(k.purity*100).toFixed(1)}%</td>
+                    <td>${priceUSD.toFixed(2)}</td>
+                    <td class="price-highlight">${priceLocal.toFixed(2)} ${currency}</td>
+                </tr>`;
+            });
+            $('karatTable').querySelector('tbody').innerHTML = karatHTML;
+
+            // Coins table (common gold coins)
+            const coins = [
+                { name: 'جنيه ذهب سعودي', weight: 8 },
+                { name: 'جنيه ذهب مصري', weight: 8 },
+                { name: 'جنيه ذهب بريطاني', weight: 7.988 },
+                { name: 'سبيكة 1 أوقية', weight: 31.1035 },
+                { name: 'سبيكة 50 جرام', weight: 50 },
+                { name: 'ليرة ذهب تركية', weight: 7.2 },
+            ];
+            let coinsHTML = '';
+            coins.forEach(c => {
+                const priceUSD = gramPriceUSD * c.weight;
+                const priceLocal = priceUSD * rate;
+                coinsHTML += `<tr>
+                    <td>${c.name}</td>
+                    <td>${c.weight.toFixed(2)} غ</td>
+                    <td>${priceUSD.toFixed(2)}</td>
+                    <td class="price-highlight">${priceLocal.toFixed(2)} ${currency}</td>
+                </tr>`;
+            });
+            $('coinsTable').querySelector('tbody').innerHTML = coinsHTML;
+
+            // Forex table (only if Yemen selected, else hide?)
+            if (selectedCountry.yemen) {
+                $('forexTable').style.display = '';
+                buildForexTable(rate);
+            } else {
+                $('forexTable').style.display = 'none';
+            }
+        }
+
+        async function buildForexTable(yemenRate) {
+            const liveForex = await fetchLiveRates();
+            const currencies = [
+                { code: 'USD', name: 'دولار أمريكي', flag: '🇺🇸', rateToUSD: 1 },
+                { code: 'EUR', name: 'يورو', flag: '🇪🇺', rateToUSD: liveForex.EUR || 0.92 },
+                { code: 'SAR', name: 'ريال سعودي', flag: '🇸🇦', rateToUSD: 1/3.75 },
+                { code: 'AED', name: 'درهم إماراتي', flag: '🇦🇪', rateToUSD: 1/3.67 },
+                { code: 'EGP', name: 'جنيه مصري', flag: '🇪🇬', rateToUSD: 1/48.5 },
+                { code: 'TRY', name: 'ليرة تركية', flag: '🇹🇷', rateToUSD: 1/32 },
+            ];
+            let html = '';
+            currencies.forEach(c => {
+                const yerPrice = yemenRate / c.rateToUSD; // 1 USD = yemenRate YER, so 1 unit of c = yemenRate / c.rateToUSD
+                html += `<tr>
+                    <td>${c.flag} ${c.name} (${c.code})</td>
+                    <td>1 ${c.code} = ${(1/c.rateToUSD).toFixed(4)} USD</td>
+                    <td class="price-highlight">${yerPrice.toFixed(2)} YER</td>
+                </tr>`;
+            });
+            $('forexTable').querySelector('tbody').innerHTML = html;
+        }
+
+        // Init
+        populateDropdown();
+        fetchGoldPrice().then(price => {
+            if (price) { goldOuncePriceUSD = price; $('statusDot').style.background = '#2ecc71'; $('statusText').textContent = 'مباشر'; }
+            else { $('statusDot').style.background = '#e74c3c'; $('statusText').textContent = 'تقديري'; }
+            updateDisplay();
+        });
+        setInterval(async () => {
+            const p = await fetchGoldPrice();
+            if (p) goldOuncePriceUSD = p;
+            updateDisplay();
+        }, 15 * 60 * 1000);
+    </script>
+<footer class="zakaty-footer">
+        تطبيق <strong>زكاتي</strong> مفتوح المصدر •
+        <a href="https://github.com/Abdullahalnahari/zakaty" target="_blank" rel="noopener noreferrer">GitHub</a>
+        • <a href="../index.html">العودة للرئيسية</a>
+    </footer>
+</body>
+</html>

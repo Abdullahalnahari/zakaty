@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنفوجرافيك الزكاة وعرض متعدد العملات | Zakat Infographic</title>
+    <meta name="description" content="إنشاء بطاقة إنفوجرافيك للزكاة وعرض قيمة الزكاة بعدة عملات عالمية">
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #0a0a0a;
+            --card2: #111111;
+            --gold: #d4a843;
+            --gold-light: #f0d78c;
+            --gold-bright: #ffd700;
+            --text: #ffffff;
+            --text2: #aaaaaa;
+            --border: #222222;
+            --green: #2ecc71;
+            --red: #e74c3c;
+            --radius: 16px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.5);
+            --glow: 0 0 20px rgba(212,168,67,0.2);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            background-image: radial-gradient(ellipse at 30% 20%, rgba(212,168,67,0.03) 0%, transparent 60%);
+            padding: 10px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding: 10px; }
+        .header { text-align: center; padding: 10px; }
+        .header h1 { font-size: 2rem; font-weight: 900; color: var(--gold-bright); text-shadow: var(--glow); }
+        .header .sub { color: var(--text2); font-size: 0.85rem; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+        .lang-select { background: #111; border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 0.85rem; }
+        .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; padding: 8px 16px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; transition: 0.3s; display: inline-flex; align-items: center; gap: 4px; }
+        .btn-outline:hover { background: rgba(212,168,67,0.1); }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
+        .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+        .form-group { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+        select, input {
+            background: #111; border: 1px solid var(--border); color: var(--text);
+            padding: 9px 11px; border-radius: 10px; font-size: 0.9rem; font-family: inherit; width: 100%; outline: none;
+            transition: 0.2s;
+        }
+        select:focus, input:focus { border-color: var(--gold); box-shadow: 0 0 10px rgba(212,168,67,0.1); }
+        .local-prices-box {
+            background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+            display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-around; align-items: center;
+        }
+        .price-item { text-align: center; }
+        .price-item .icon { font-size: 1.3rem; }
+        .price-item .label { font-size: 0.7rem; color: var(--text2); }
+        .price-item .value { font-weight: 700; color: var(--gold-light); font-size: 1rem; }
+        .yemen-options { display: flex; gap: 6px; }
+        .yemen-options button { flex: 1; padding: 7px; border: 2px solid var(--border); background: transparent; color: var(--text); border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: 0.3s; }
+        .yemen-options button.active { border-color: var(--gold); color: var(--gold); background: rgba(212,168,67,0.1); }
+        .btn { padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; border: none; font-family: inherit; transition: 0.3s; font-size: 0.9rem; }
+        .btn-gold { background: linear-gradient(135deg, #b38a2e, #d4a843); color: #000; width: 100%; }
+        .btn-gold:hover { box-shadow: var(--glow); transform: translateY(-2px); }
+        .currency-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 8px; }
+        .currency-card { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+        .currency-card .flag { font-size: 1.5rem; }
+        .currency-card .name { font-size: 0.7rem; color: var(--text2); }
+        .currency-card .value { font-size: 1.1rem; font-weight: 800; color: var(--gold-light); }
+        .canvas-container { text-align: center; margin: 10px 0; }
+        canvas { max-width: 100%; border-radius: 12px; box-shadow: 0 8px 40px rgba(0,0,0,0.6); }
+        .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .note { font-size: 0.7rem; color: var(--text2); margin-top: 2px; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111; border: 1px solid var(--gold); color: var(--text); padding: 10px 20px; border-radius: 30px; z-index: 9999; animation: toast 3s ease forwards; }
+        @keyframes toast { 0%{opacity:0;transform:translateX(-50%) translateY(20px);} 10%{opacity:1;transform:translateX(-50%) translateY(0);} 80%{opacity:1;} 100%{opacity:0;} }
+        @media print {
+            body { background: white; color: black; }
+            .top-bar, .btn, .local-prices-box, .yemen-options, .form-row, select, input { display: none !important; }
+            .canvas-container { page-break-inside: avoid; }
+        }
+    </style>
+    <meta name="theme-color" content="#d4a843">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/api.js"></script>
+</head>
+<body>
+    <div class="container">
+    <nav class="zakaty-subnav" aria-label="التنقل بين حاسبات زكاتي">
+        <a href="../index.html" class="zakaty-back-btn">🏠 الرئيسية</a>
+        <div class="zakaty-quick-links">
+            <a href="zakat_fitr.html">🌙 الفطر</a> <a href="zakat_advanced.html">🌾 الزروع والركاز</a> <a href="zakat_business.html">🏢 الشركات</a> <a href="zakat_debts.html">💳 الديون</a> <a href="zakat_distribution.html">📊 المصارف</a> <a href="zakat_infographic.html" class="active">📸 إنفوجرافيك</a> <a href="zakat_faq_debt.html">❓ أسئلة شائعة</a> <a href="currency_converter.html">💱 محول العملات</a> <a href="gold_table.html">🪙 أسعار الذهب</a>
+        </div>
+    </nav>
+        <div class="header">
+            <h1>📸💱 إنفوجرافيك الزكاة والعملات</h1>
+            <div class="sub">حساب الزكاة وعرضها بعدة عملات • إنشاء بطاقة إنفوجرافيك جاهزة للمشاركة</div>
+        </div>
+
+        <div class="top-bar">
+            <select class="lang-select" id="langSelect" onchange="changeLanguage(this.value)">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+            </select>
+            <span style="color:var(--text2);font-size:0.8rem;">🟡 <span id="goldUsdDisplay">--</span> USD/g</span>
+            <a href="../index.html" class="btn-outline">↩️ العودة للحاسبة الرئيسية</a>
+        </div>
+
+        <div class="card">
+            <!-- Country -->
+            <div class="form-row">
+                <div class="form-group"><label data-lang="country">🌍 الدولة</label><select id="countrySelect" onchange="onCountryChange()"></select></div>
+                <div class="form-group" id="yemenCityGroup" style="display:none;"><label data-lang="yemenCity">📍 صرف اليمن</label>
+                    <div class="yemen-options">
+                        <button id="btnSanaa" onclick="selectYemenCity('sanaa')">صنعاء ~530</button>
+                        <button id="btnAden" onclick="selectYemenCity('aden')">عدن ~1600</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prices -->
+            <div class="local-prices-box">
+                <div class="price-item"><div class="icon">🟡</div><div class="label">جرام الذهب</div><div class="value" id="localGoldPrice">--</div></div>
+                <div class="price-item"><div class="icon">⚪</div><div class="label">جرام الفضة</div><div class="value" id="localSilverPrice">--</div></div>
+                <div class="price-item"><div class="icon">📊</div><div class="label">نصاب الذهب (85غ)</div><div class="value" id="localNisab">--</div></div>
+            </div>
+
+            <!-- Amount & Type -->
+            <div class="form-row">
+                <div class="form-group"><label data-lang="amount">💰 المبلغ الخاضع للزكاة</label><input type="number" id="wealthAmount" placeholder="أدخل المبلغ" min="0" step="any"></div>
+                <div class="form-group"><label data-lang="calcType">🧾 نوع الحساب</label><select id="calcType">
+                    <option value="money">مال / نقد</option>
+                    <option value="gold">ذهب (غرام خالص)</option>
+                </select></div>
+            </div>
+
+            <button class="btn btn-gold" onclick="calculateAndDisplay()">✨ <span data-lang="calculate">احسب واعرض</span></button>
+
+            <!-- Multi-Currency Display -->
+            <div id="multiCurrencySection" style="display:none;">
+                <h3 style="color:var(--gold);text-align:center;margin-top:8px;">💱 قيمة الزكاة بعملات مختلفة</h3>
+                <div class="currency-grid" id="currencyGrid"></div>
+            </div>
+
+            <!-- Infographic -->
+            <div id="infographicSection" style="display:none;">
+                <h3 style="color:var(--gold);text-align:center;margin-top:8px;">📸 بطاقة الإنفوجرافيك</h3>
+                <div class="canvas-container">
+                    <canvas id="infographicCanvas" width="800" height="600"></canvas>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-gold btn-sm" onclick="downloadImage()">💾 تحميل الصورة</button>
+                    <button class="btn-outline btn-sm" onclick="shareImage()">📤 مشاركة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            ar: { country:'الدولة', yemenCity:'صرف اليمن', amount:'المبلغ', calcType:'نوع الحساب', calculate:'احسب واعرض' },
+            en: { country:'Country', yemenCity:'Yemen Rate', amount:'Amount', calcType:'Calculation Type', calculate:'Calculate & Display' },
+            fr: { country:'Pays', yemenCity:'Taux Yémen', amount:'Montant', calcType:'Type de calcul', calculate:'Calculer et afficher' }
+        };
+        let currentLang = 'ar';
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                if (translations[lang]?.[el.dataset.lang]) el.textContent = translations[lang][el.dataset.lang];
+            });
+        }
+
+        const countries = window.ZAKATY_DATA.COUNTRIES;
+
+        let goldPriceUSD = 85, silverPriceUSD = 1.06, exchangeRatesCache = {};
+        let selectedCountry = null, selectedYemenCity = null;
+        const YEMEN_RATES = window.ZAKATY_DATA.YEMEN_RATES;
+        const $ = id => document.getElementById(id);
+        let lastZakatValue = 0, lastCurrency = '', lastCountryName = '';
+
+        function populateDropdown() {
+            let html = '';
+            countries.forEach(c => html += `<option value="${c.code}">${c.name} (${c.currency})</option>`);
+            $('countrySelect').innerHTML = html;
+        }
+        function onCountryChange() {
+            selectedCountry = countries.find(c => c.code === $('countrySelect').value);
+            if (selectedCountry.yemen) { $('yemenCityGroup').style.display = 'block'; selectYemenCity('sanaa'); }
+            else { $('yemenCityGroup').style.display = 'none'; }
+            updatePrices();
+        }
+        function selectYemenCity(city) {
+            selectedYemenCity = city;
+            $('btnSanaa').classList.toggle('active', city === 'sanaa');
+            $('btnAden').classList.toggle('active', city === 'aden');
+            updatePrices();
+        }
+        function getExchangeRate() {
+            if (!selectedCountry) return 1;
+            if (selectedCountry.yemen) return selectedYemenCity === 'sanaa' ? YEMEN_RATES.sanaa : YEMEN_RATES.aden;
+            if (selectedCountry.api && exchangeRatesCache[selectedCountry.iso]) return exchangeRatesCache[selectedCountry.iso];
+            return selectedCountry.manualRate || 1;
+        }
+        function getRateForCurrency(cur) {
+            const fallbacks = { USD:1, SAR:3.75, EUR:0.92, EGP:48.5, TRY:32, PKR:278, IDR:16200, YER:530, JOD:0.71, AED:3.67, KWD:0.31, QAR:3.64, BHD:0.38, OMR:0.38, LBP:89500, SYP:14750, IQD:1310, SDG:600, LYD:4.8, TND:3.1, DZD:134, MAD:10 };
+            if (exchangeRatesCache[cur]) return exchangeRatesCache[cur];
+            if (fallbacks[cur]) return fallbacks[cur];
+            return 1;
+        }
+
+        async function fetchPrices() {
+            try { const r = await fetch('https://api.metals.live/v1/spot/gold', { signal: AbortSignal.timeout(4000) }); const d = await r.json(); if (Array.isArray(d) && d[0]?.price) { goldPriceUSD = Math.round((parseFloat(d[0].price) / 31.1035) * 100) / 100; } } catch (e) {}
+            try { const r = await fetch('https://api.metals.live/v1/spot/silver', { signal: AbortSignal.timeout(4000) }); const d = await r.json(); if (Array.isArray(d) && d[0]?.price) { silverPriceUSD = Math.round((parseFloat(d[0].price) / 31.1035) * 100) / 100; } } catch (e) {}
+            try { const symbols = countries.filter(c => c.api && !c.yemen).map(c => c.iso).join(','); const r = await fetch(`https://api.frankfurter.app/latest?from=USD&to=${symbols}`, { signal: AbortSignal.timeout(5000) }); const d = await r.json(); if (d.rates) for (const [k, v] of Object.entries(d.rates)) exchangeRatesCache[k] = Math.round(v * 100) / 100; } catch (e) {}
+            updatePrices();
+        }
+        function updatePrices() {
+            if (!selectedCountry) return;
+            const rate = getExchangeRate();
+            const currency = selectedCountry.currency;
+            $('localGoldPrice').textContent = (goldPriceUSD * rate).toFixed(2) + ' ' + currency;
+            $('localSilverPrice').textContent = (silverPriceUSD * rate).toFixed(2) + ' ' + currency;
+            $('localNisab').textContent = (goldPriceUSD * rate * 85).toFixed(2) + ' ' + currency;
+            $('goldUsdDisplay').textContent = goldPriceUSD.toFixed(2);
+        }
+
+        function calculateAndDisplay() {
+            if (!selectedCountry) { alert('اختر الدولة'); return; }
+            const amount = parseFloat($('wealthAmount').value);
+            if (isNaN(amount) || amount < 0) { alert('أدخل مبلغاً صحيحاً'); return; }
+            const calcType = $('calcType').value;
+            const rate = getExchangeRate();
+            const currency = selectedCountry.currency;
+            let zakat = 0;
+
+            if (calcType === 'money') {
+                const nisab = goldPriceUSD * rate * 85;
+                zakat = amount >= nisab ? amount * 0.025 : 0;
+            } else {
+                zakat = amount >= 85 ? amount * 0.025 : 0;
+            }
+
+            lastZakatValue = zakat;
+            lastCurrency = currency;
+            lastCountryName = selectedCountry.name;
+
+            // Multi-currency
+            displayMultiCurrency(zakat, currency, rate);
+
+            // Infographic
+            generateInfographic(zakat, currency, amount, calcType);
+
+            $('multiCurrencySection').style.display = 'block';
+            $('infographicSection').style.display = 'block';
+        }
+
+        function displayMultiCurrency(zakatLocal, localCurrency, localRate) {
+            const targetCurrencies = [
+                { code: 'USD', name: 'دولار أمريكي', flag: '🇺🇸', symbol: '$' },
+                { code: 'SAR', name: 'ريال سعودي', flag: '🇸🇦', symbol: 'ر.س' },
+                { code: 'EUR', name: 'يورو', flag: '🇪🇺', symbol: '€' },
+                { code: localCurrency, name: localCurrency, flag: '🏳️', symbol: localCurrency }
+            ];
+            const seen = new Set();
+            const unique = targetCurrencies.filter(c => { if (seen.has(c.code)) return false; seen.add(c.code); return true; });
+
+            let html = '';
+            unique.forEach(c => {
+                let value;
+                if (c.code === localCurrency) value = zakatLocal;
+                else if (c.code === 'USD') value = zakatLocal / localRate;
+                else value = (zakatLocal / localRate) * getRateForCurrency(c.code);
+                html += `<div class="currency-card"><div class="flag">${c.flag}</div><div class="name">${c.name}</div><div class="value">${c.symbol} ${value.toFixed(2)}</div></div>`;
+            });
+            $('currencyGrid').innerHTML = html;
+        }
+
+        function generateInfographic(zakat, currency, amount, calcType) {
+            const canvas = $('infographicCanvas');
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#d4a843';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(10, 10, w-20, h-20);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(24, 24, w-48, h-48);
+
+            // Corners
+            const drawCorner = (x, y, s, d) => {
+                ctx.beginPath();
+                ctx.strokeStyle = '#d4a843';
+                ctx.lineWidth = 3;
+                if (d==='tl'){ctx.moveTo(x,y);ctx.lineTo(x+s,y);ctx.moveTo(x,y);ctx.lineTo(x,y+s);}
+                if (d==='tr'){ctx.moveTo(x,y);ctx.lineTo(x-s,y);ctx.moveTo(x,y);ctx.lineTo(x,y+s);}
+                if (d==='bl'){ctx.moveTo(x,y);ctx.lineTo(x+s,y);ctx.moveTo(x,y);ctx.lineTo(x,y-s);}
+                if (d==='br'){ctx.moveTo(x,y);ctx.lineTo(x-s,y);ctx.moveTo(x,y);ctx.lineTo(x,y-s);}
+                ctx.stroke();
+            };
+            drawCorner(30,30,60,'tl'); drawCorner(w-30,30,60,'tr');
+            drawCorner(30,h-30,60,'bl'); drawCorner(w-30,h-30,60,'br');
+
+            ctx.fillStyle = '#ffd700';
+            ctx.font = 'bold 36px Cairo';
+            ctx.textAlign = 'center';
+            ctx.fillText('حاسبة الزكاة', w/2, 80);
+
+            const ayahs = ['وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ','خُذْ مِنْ أَمْوَالِهِمْ صَدَقَةً','وَمَا آتَيْتُم مِّن زَكَاةٍ تُرِيدُونَ وَجْهَ اللَّهِ'];
+            ctx.fillStyle = '#f0d78c';
+            ctx.font = '22px Cairo';
+            ctx.fillText(`"${ayahs[Math.floor(Math.random()*3)]}"`, w/2, 125);
+
+            // Line
+            ctx.strokeStyle = '#d4a843';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(80,145); ctx.lineTo(w-80,145); ctx.stroke();
+
+            const today = new Date().toLocaleDateString('ar-SA');
+            ctx.fillStyle = '#aaaaaa';
+            ctx.font = '20px Cairo';
+            ctx.textAlign = 'right';
+            ctx.fillText(`الدولة: ${lastCountryName}`, w-80, 185);
+            ctx.fillText(`التاريخ: ${today}`, w-80, 215);
+            ctx.textAlign = 'left';
+            ctx.fillText(`${calcType==='money'?'زكاة المال':'زكاة الذهب'}`, 80, 185);
+
+            ctx.fillStyle = '#ffd700';
+            ctx.font = 'bold 48px Cairo';
+            ctx.textAlign = 'center';
+            ctx.fillText(`الزكاة: ${zakat.toFixed(2)} ${currency}`, w/2, 280);
+
+            ctx.fillStyle = '#cccccc';
+            ctx.font = '24px Cairo';
+            ctx.fillText(`المبلغ: ${amount.toFixed(2)} ${currency}`, w/2, 330);
+            ctx.fillText(`النسبة: 2.5%`, w/2, 365);
+
+            ctx.fillStyle = '#888888';
+            ctx.font = '18px Cairo';
+            ctx.fillText(`سعر الذهب: ${goldPriceUSD.toFixed(2)} USD/غرام`, w/2, 410);
+
+            ctx.beginPath(); ctx.moveTo(80,440); ctx.lineTo(w-80,440); ctx.stroke();
+            ctx.fillStyle = '#aaaaaa';
+            ctx.font = '18px Cairo';
+            ctx.fillText('حاسبة الزكاة الشاملة - جميع الدول العربية والإسلامية', w/2, 475);
+            ctx.fillText('www.zakat-calculator.com', w/2, 505);
+            ctx.font = '60px serif';
+            ctx.fillText('🕌', w/2, 565);
+        }
+
+        function downloadImage() {
+            const canvas = $('infographicCanvas');
+            const link = document.createElement('a');
+            link.download = `zakat_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('✅ تم تحميل الصورة');
+        }
+
+        async function shareImage() {
+            const canvas = $('infographicCanvas');
+            try {
+                const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+                if (navigator.share && blob) {
+                    await navigator.share({ files: [new File([blob], 'zakat.png', { type: 'image/png' })], title: 'إنفوجرافيك الزكاة', text: `الزكاة: ${lastZakatValue.toFixed(2)} ${lastCurrency}` });
+                } else {
+                    downloadImage();
+                }
+            } catch (e) { downloadImage(); }
+        }
+
+        function showToast(msg) {
+            const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+            document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+        }
+
+        populateDropdown();
+        $('countrySelect').value = 'YEM';
+        onCountryChange();
+        fetchPrices();
+    </script>
+<footer class="zakaty-footer">
+        تطبيق <strong>زكاتي</strong> مفتوح المصدر •
+        <a href="https://github.com/Abdullahalnahari/zakaty" target="_blank" rel="noopener noreferrer">GitHub</a>
+        • <a href="../index.html">العودة للرئيسية</a>
+    </footer>
+</body>
+</html>

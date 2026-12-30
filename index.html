@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة الزكاة الشاملة | Zakat Calculator</title>
+    <meta name="description" content="حاسبة الزكاة لجميع الدول العربية والإسلامية - أسعار الذهب والفضة مباشرة - عيارات - سجل - تعليم">
+    <meta name="theme-color" content="#d4a843">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="زكاتي">
+    <meta property="og:title" content="زكاتي | حاسبة الزكاة الشاملة">
+    <meta property="og:description" content="حاسبة الزكاة لجميع الدول العربية والإسلامية مع دعم خاص لصرف صنعاء وعدن وأسعار الذهب والفضة.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/api.js"></script>
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #0a0a0a;
+            --card2: #111111;
+            --gold: #d4a843;
+            --gold-light: #f0d78c;
+            --gold-bright: #ffd700;
+            --text: #ffffff;
+            --text2: #aaaaaa;
+            --border: #222222;
+            --green: #2ecc71;
+            --red: #e74c3c;
+            --radius: 16px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.5);
+            --glow: 0 0 20px rgba(212,168,67,0.2);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            background-image: radial-gradient(ellipse at 30% 20%, rgba(212,168,67,0.03) 0%, transparent 60%);
+            padding: 10px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000000; display: flex; justify-content: center; align-items: center;
+            z-index: 9999; flex-direction: column;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        .splash-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .splash-content { text-align: center; max-width: 600px; padding: 40px; background: rgba(212,168,67,0.05); border: 1px solid rgba(212,168,67,0.2); border-radius: 24px; }
+        .splash-icon { font-size: 4rem; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%{transform: translateY(0);} 50%{transform: translateY(-10px);} 100%{transform: translateY(0);} }
+        .splash-ayah { font-size: 1.6rem; font-weight: 700; color: var(--gold-light); line-height: 2; margin: 15px 0; }
+        .splash-source { color: var(--text2); margin-bottom: 20px; }
+        .skip-btn { background: transparent; border: 1px solid var(--gold); color: var(--gold); padding: 10px 25px; border-radius: 30px; cursor: pointer; font-weight: 600; }
+        .skip-btn:hover { background: rgba(212,168,67,0.15); }
+        .progress-bar { width: 200px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 4px; margin-top: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--gold); animation: progress 5s linear forwards; }
+        @keyframes progress { from { width: 100%; } to { width: 0%; } }
+
+        .app-container { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding: 10px; }
+        .header { text-align: center; padding: 10px; }
+        .header h1 { font-size: 2rem; font-weight: 900; color: var(--gold-bright); text-shadow: var(--glow); }
+        .header .sub { color: var(--text2); font-size: 0.85rem; }
+
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+        .lang-select { background: #111; border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 0.85rem; }
+        .top-info { font-size: 0.8rem; color: var(--text2); }
+
+        /* صندوق التبويبات الرئيسي */
+        .tab-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px;
+        }
+        /* كل صف يحتوي على 3 أزرار */
+        .tab-row {
+            display: flex;
+            gap: 8px;
+        }
+        .tab-btn {
+            flex: 1;
+            min-width: 70px;
+            padding: 12px 8px;
+            background: transparent;
+            border: none;
+            color: var(--text2);
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            transition: 0.3s;
+            text-align: center;
+        }
+        .tab-btn.active { background: var(--gold); color: #000; }
+        .tab-btn.external { border: 1px dashed var(--gold); color: var(--gold); }
+        .tab-btn.external:hover { background: rgba(212,168,67,0.1); }
+        .tab-btn-placeholder {
+            flex: 1;
+            min-width: 70px;
+            padding: 12px 8px;
+            visibility: hidden;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
+        .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+        .form-group { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+        select, input {
+            background: #111; border: 1px solid var(--border); color: var(--text);
+            padding: 9px 11px; border-radius: 10px; font-size: 0.9rem; font-family: inherit; width: 100%; outline: none;
+            transition: 0.2s;
+        }
+        select:focus, input:focus { border-color: var(--gold); box-shadow: 0 0 10px rgba(212,168,67,0.1); }
+
+        .local-prices-box {
+            background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+            display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-around; align-items: center;
+        }
+        .price-item { text-align: center; }
+        .price-item .icon { font-size: 1.3rem; }
+        .price-item .label { font-size: 0.7rem; color: var(--text2); }
+        .price-item .value { font-weight: 700; color: var(--gold-light); font-size: 1rem; }
+
+        .rate-box { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .rate-box b { color: var(--gold-light); }
+        .rate-box label { cursor: pointer; color: var(--gold); font-size: 0.8rem; margin-right: 8px; }
+
+        .yemen-options { display: flex; gap: 6px; }
+        .yemen-options button { flex: 1; padding: 7px; border: 2px solid var(--border); background: transparent; color: var(--text); border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: 0.3s; }
+        .yemen-options button.active { border-color: var(--gold); color: var(--gold); background: rgba(212,168,67,0.1); }
+
+        .btn { padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; border: none; font-family: inherit; transition: 0.3s; font-size: 0.9rem; }
+        .btn-gold { background: linear-gradient(135deg, #b38a2e, #d4a843); color: #000; }
+        .btn-gold:hover { box-shadow: var(--glow); transform: translateY(-2px); }
+        .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+        .btn-outline:hover { background: rgba(212,168,67,0.1); }
+        .btn-sm { padding: 6px 12px; font-size: 0.75rem; }
+
+        .result-box { background: var(--card2); border: 1px solid var(--gold); border-radius: 12px; padding: 14px; margin-top: 10px; display: none; }
+        .result-box .title { font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+        .result-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+        .highlight-value { color: var(--gold-bright); font-size: 1.1rem; font-weight: 700; }
+        .btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+        .history-item { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin: 6px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.8rem; }
+        .knowledge-card { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 8px 0; }
+        .knowledge-card h4 { color: var(--gold); margin-bottom: 4px; }
+
+        .reminder-status { font-size: 0.8rem; color: var(--text2); margin-top: 4px; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111; border: 1px solid var(--gold); color: var(--text); padding: 10px 20px; border-radius: 30px; z-index: 9999; animation: toast 3s ease forwards; }
+        @keyframes toast { 0%{opacity:0;transform:translateX(-50%) translateY(20px);} 10%{opacity:1;transform:translateX(-50%) translateY(0);} 80%{opacity:1;} 100%{opacity:0;} }
+
+        @media print {
+            body { background: white; color: black; }
+            .tab-nav, .top-bar, .btn, .splash-screen, .local-prices-box, .rate-box, .yemen-options, .form-row, select, input, .btn-calc, .reminder-status { display: none !important; }
+            .result-box { display: block !important; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-content">
+            <div class="splash-icon">🕌</div>
+            <div class="splash-ayah" id="splashAyah"></div>
+            <div class="splash-source" id="splashSource"></div>
+            <button class="skip-btn" onclick="hideSplash()">تخطي / Skip</button>
+            <div class="progress-bar"><div class="progress-fill"></div></div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>🕌 حاسبة الزكاة الشاملة</h1>
+            <div class="sub">جميع الدول العربية والإسلامية • أسعار مباشرة • عيارات • سجل • أحكام</div>
+        </div>
+
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <select class="lang-select" id="langSelect" onchange="changeLanguage(this.value)">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+            </select>
+            <span class="top-info">🟡 <span id="goldUsdDisplay">--</span> USD/g | ⚪ <span id="silverUsdDisplay">--</span> USD/g | <span id="statusText">--</span></span>
+            <button class="btn btn-outline btn-sm" onclick="refreshPrices()">🔄 <span data-lang="refresh">تحديث</span></button>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <!-- الصف الأول: الأزرار الداخلية -->
+            <div class="tab-row">
+                <button class="tab-btn active" onclick="switchTab('calc')">🧮 <span data-lang="tabCalc">الحاسبة</span></button>
+                <button class="tab-btn" onclick="switchTab('history')">📋 <span data-lang="tabHistory">السجل</span></button>
+                <button class="tab-btn" onclick="switchTab('knowledge')">📚 <span data-lang="tabKnowledge">الأحكام</span></button>
+            </div>
+            <!-- الصف الثاني: زكاة الفطر، الزروع والركاز، زكاة الشركات -->
+            <div class="tab-row">
+                <a href="pages/zakat_fitr.html" class="tab-btn external" style="text-decoration:none;">🌙 <span data-lang="fitrTab">زكاة الفطر</span></a>
+                <a href="pages/zakat_advanced.html" class="tab-btn external" style="text-decoration:none;">🌾💎 <span data-lang="advancedTab">الزروع والركاز</span></a>
+                <a href="pages/zakat_business.html" class="tab-btn external" style="text-decoration:none;">🏢 <span data-lang="businessTab">زكاة الشركات</span></a>
+            </div>
+            <!-- الصف الثالث: المصارف والتقويم، إنفوجرافيك، صرف العملات -->
+            <div class="tab-row">
+                <a href="pages/zakat_distribution.html" class="tab-btn external" style="text-decoration:none;">📊📅 <span data-lang="distTab">المصارف والتقويم</span></a>
+                <a href="pages/zakat_infographic.html" class="tab-btn external" style="text-decoration:none;">📸💱 <span data-lang="shareTab">إنفوجرافيك</span></a>
+                <a href="pages/currency_converter.html" class="tab-btn external" style="text-decoration:none;">💱 <span data-lang="converterTab">صرف العملات</span></a>
+            </div>
+            <!-- الصف الرابع: أسعار الذهب، أسئلة شائعة والديون -->
+            <div class="tab-row">
+                <a href="pages/gold_table.html" class="tab-btn external" style="text-decoration:none;">📊 <span data-lang="goldTableTab">أسعار الذهب</span></a>
+                <a href="pages/zakat_faq_debt.html" class="tab-btn external" style="text-decoration:none;">❓💳 <span data-lang="faqDebtTab">أسئلة شائعة والديون</span></a>
+                <a href="pages/zakat_debts.html" class="tab-btn external" style="text-decoration:none;">💳 <span data-lang="debtsTab">حاسبة الديون</span></a>
+            </div>
+        </div>
+
+        <!-- Calculator Tab -->
+        <div class="tab-content active" id="tabCalc">
+            <div class="card">
+                <div class="form-row">
+                    <div class="form-group"><label data-lang="country">🌍 الدولة</label><select id="countrySelect" onchange="onCountryChange()"></select></div>
+                    <div class="form-group" id="yemenCityGroup" style="display:none;"><label data-lang="yemenCity">📍 صرف اليمن</label>
+                        <div class="yemen-options">
+                            <button id="btnSanaa" onclick="selectYemenCity('sanaa')">صنعاء ~530</button>
+                            <button id="btnAden" onclick="selectYemenCity('aden')">عدن ~1600</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="local-prices-box">
+                    <div class="price-item"><div class="icon">🟡</div><div class="label">جرام الذهب</div><div class="value" id="localGoldPrice">--</div></div>
+                    <div class="price-item"><div class="icon">⚪</div><div class="label">جرام الفضة</div><div class="value" id="localSilverPrice">--</div></div>
+                    <div class="price-item"><div class="icon">📊</div><div class="label">نصاب الذهب (85غ)</div><div class="value" id="localNisab">--</div></div>
+                    <div class="price-item"><div class="icon">📊</div><div class="label">نصاب الفضة (595غ)</div><div class="value" id="localSilverNisab">--</div></div>
+                </div>
+
+                <div class="rate-box">
+                    💱 <span data-lang="rate">سعر الصرف</span>: <b id="rateDisplay">--</b>
+                    <label><input type="checkbox" id="useParallelRate" onchange="onParallelRateToggle()"> <span data-lang="parallelRate">سعر موازي</span></label>
+                    <input type="number" id="parallelRateInput" placeholder="سعر الصرف الموازي" style="width:130px;display:none;" onchange="onParallelRateChange()">
+                </div>
+
+                <details style="cursor:pointer;"><summary style="color:var(--gold);font-weight:600;">⚙️ <span data-lang="manualSettings">إعدادات يدوية</span></summary>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                        <input type="number" id="manualGold" placeholder="سعر جرام الذهب (USD)" step="any" onchange="onManualInputChange()" style="flex:1;min-width:150px;">
+                        <input type="number" id="manualExchange" placeholder="سعر الصرف (محلي/USD)" step="any" onchange="onManualInputChange()" style="flex:1;min-width:150px;">
+                        <button class="btn btn-outline btn-sm" onclick="clearManual()">🗑️ مسح</button>
+                    </div>
+                </details>
+
+                <div class="form-row">
+                    <div class="form-group"><label data-lang="zakatType">🧾 نوع الزكاة</label><select id="zakatType" onchange="onZakatTypeChange()">
+                        <option value="money">💰 المال</option><option value="gold">🥇 الذهب</option><option value="silver">🥈 الفضة</option><option value="stocks">📈 الأسهم</option><option value="sheep">🐑 الأغنام</option><option value="cows">🐄 الأبقار</option><option value="camels">🐪 الإبل</option>
+                    </select></div>
+                </div>
+
+                <div id="inputMoney"><label>💰 <span data-lang="amount">المبلغ</span></label><input type="number" id="wealthAmount" placeholder="المبلغ الإجمالي"></div>
+                <div id="inputGold" style="display:none;"><label>⚖️ <span data-lang="goldWeight">وزن الذهب (غرام)</span></label><input type="number" id="goldGrams" placeholder="الوزن">
+                    <label style="margin-top:4px;">🔬 <span data-lang="karat">العيار</span></label><select id="goldKarat"><option value="24">24</option><option value="22">22</option><option value="21" selected>21</option><option value="18">18</option></select></div>
+                <div id="inputSilver" style="display:none;"><label>⚖️ <span data-lang="silverWeight">وزن الفضة (غرام)</span></label><input type="number" id="silverGrams" placeholder="الوزن"></div>
+                <div id="inputStocks" style="display:none;"><label>📈 <span data-lang="stocksValue">قيمة الأسهم</span></label><input type="number" id="stocksValue" placeholder="القيمة السوقية"></div>
+                <div id="inputAnimals" style="display:none;"><label>🐾 <span data-lang="animalCount">عدد الرؤوس</span></label><input type="number" id="animalCount" placeholder="العدد"></div>
+
+                <button class="btn btn-gold" onclick="calculate()">✨ <span data-lang="calculate">احسب الزكاة</span></button>
+
+                <div class="result-box" id="resultBox"><div id="resultContent"></div>
+                    <div class="btn-row">
+                        <button class="btn btn-outline btn-sm" onclick="shareResult()">📤 <span data-lang="share">مشاركة</span></button>
+                        <button class="btn btn-outline btn-sm" onclick="printResult()">🖨️ <span data-lang="print">طباعة</span></button>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <button class="btn btn-outline btn-sm" onclick="setReminder()">⏰ <span data-lang="reminder">تذكير سنوي</span></button>
+                    <span class="reminder-status" id="reminderStatus"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div class="tab-content" id="tabHistory">
+            <div class="card">
+                <h3 style="color:var(--gold);">📋 <span data-lang="historyTitle">سجل العمليات</span></h3>
+                <div id="historyList"><p style="color:var(--text2);" data-lang="noHistory">لا توجد عمليات سابقة</p></div>
+                <button class="btn btn-outline btn-sm" onclick="clearHistory()">🗑️ <span data-lang="clearHistory">مسح السجل</span></button>
+            </div>
+        </div>
+
+        <!-- Knowledge Tab -->
+        <div class="tab-content" id="tabKnowledge">
+            <div class="card">
+                <h3 style="color:var(--gold);">📚 <span data-lang="knowledgeTitle">أحكام الزكاة</span></h3>
+                <div class="knowledge-card"><h4>📖 تعريف الزكاة</h4><p>الزكاة هي الركن الثالث من أركان الإسلام، وهي حق واجب في مال المسلمين بشروط مخصوصة، وتُصرف في مصارفها الشرعية.</p></div>
+                <div class="knowledge-card"><h4>⚖️ شروط وجوب الزكاة</h4><p>الإسلام، الحرية، الملك التام، بلوغ النصاب، مرور الحول (سنة قمرية كاملة).</p></div>
+                <div class="knowledge-card"><h4>🟡 نصاب الذهب</h4><p>85 غراماً من الذهب الخالص (24 قيراط). ونسبة الزكاة فيه 2.5%.</p></div>
+                <div class="knowledge-card"><h4>⚪ نصاب الفضة</h4><p>595 غراماً من الفضة الخالصة. ونسبة الزكاة فيها 2.5%.</p></div>
+                <div class="knowledge-card"><h4>🐑🐄🐪 زكاة الأنعام</h4><p>للأغنام والإبل والأبقار أنصبة محددة حسب العدد، مذكورة في السنة النبوية الشريفة.</p></div>
+                <div class="knowledge-card"><h4>📈 زكاة الأسهم والعروض التجارية</h4><p>تجب الزكاة في الأسهم والاستثمارات بنسبة 2.5% من قيمتها السوقية إذا بلغت النصاب وحال عليها الحول.</p></div>
+                <div class="knowledge-card"><h4>🌾 زكاة الزروع والثمار</h4><p>تجب عند الحصاد، ونسبتها 10% فيما سُقي بالمطر، و5% فيما سُقي بالآلات.</p></div>
+                <div class="knowledge-card"><h4>💎 زكاة الركاز</h4><p>الركاز هو الكنز المدفون، وزكاته الخمس (20%) فور العثور عليه.</p></div>
+            </div>
+        </div>
+        <footer class="zakaty-footer">
+            تطبيق <strong>زكاتي</strong> مفتوح المصدر •
+            <a href="https://github.com/Abdullahalnahari/zakaty" target="_blank" rel="noopener noreferrer">GitHub</a>
+            • الأسعار المباشرة تقريبية ولأغراض الإرشاد الحسابي.
+        </footer>
+    </div>
+
+    <script>
+        // ========== SPLASH ==========
+        const ayahList = [
+            { text: "وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ وَارْكَعُوا مَعَ الرَّاكِعِينَ", source: "البقرة: 43" },
+            { text: "خُذْ مِنْ أَمْوَالِهِمْ صَدَقَةً تُطَهِّرُهُمْ وَتُزَكِّيهِم بِهَا", source: "التوبة: 103" },
+            { text: "وَمَا آتَيْتُم مِّن زَكَاةٍ تُرِيدُونَ وَجْهَ اللَّهِ فَأُو۟لَـٰئِكَ هُمُ الْمُضْعِفُونَ", source: "الروم: 39" },
+            { text: "وَالَّذِينَ فِي أَمْوَالِهِمْ حَقٌّ مَّعْلُومٌ لِّلسَّائِلِ وَالْمَحْرُومِ", source: "المعارج: 24-25" },
+            { text: "لَن تَنَالُوا الْبِرَّ حَتَّىٰ تُنفِقُوا مِمَّا تُحِبُّونَ", source: "آل عمران: 92" },
+        ];
+        function showRandomAyah() {
+            const ayah = ayahList[Math.floor(Math.random() * ayahList.length)];
+            document.getElementById('splashAyah').textContent = `"${ayah.text}"`;
+            document.getElementById('splashSource').textContent = `سورة ${ayah.source}`;
+        }
+        function hideSplash() { document.getElementById('splashScreen').classList.add('hidden'); }
+        function initSplash() { showRandomAyah(); setTimeout(hideSplash, 5000); }
+
+        // ========== TRANSLATIONS ==========
+        const translations = {
+            ar: {
+                refresh:'تحديث', tabCalc:'الحاسبة', tabHistory:'السجل', tabKnowledge:'الأحكام',
+                fitrTab:'زكاة الفطر', advancedTab:'الزروع والركاز', businessTab:'زكاة الشركات',
+                distTab:'المصارف والتقويم', shareTab:'إنفوجرافيك', converterTab:'صرف العملات',
+                goldTableTab:'أسعار الذهب', faqDebtTab:'أسئلة شائعة والديون',
+                country:'الدولة', yemenCity:'صرف اليمن', rate:'سعر الصرف', parallelRate:'سعر موازي',
+                manualSettings:'إعدادات يدوية', zakatType:'نوع الزكاة', amount:'المبلغ',
+                goldWeight:'وزن الذهب (غرام)', karat:'العيار', silverWeight:'وزن الفضة (غرام)',
+                stocksValue:'قيمة الأسهم', animalCount:'عدد الرؤوس', calculate:'احسب الزكاة',
+                share:'مشاركة', print:'طباعة', reminder:'تذكير سنوي', historyTitle:'سجل العمليات',
+                noHistory:'لا توجد عمليات سابقة', clearHistory:'مسح السجل', knowledgeTitle:'أحكام الزكاة',
+                reminderSet:'✅ تم تفعيل التذكير', reminderNotSupported:'المتصفح لا يدعم الإشعارات'
+            },
+            en: {
+                refresh:'Refresh', tabCalc:'Calculator', tabHistory:'History', tabKnowledge:'Rulings',
+                fitrTab:'Fitr Zakat', advancedTab:'Crops & Rikaz', businessTab:'Business Zakat',
+                distTab:'Distribution & Calendar', shareTab:'Infographic', converterTab:'Currency Converter',
+                goldTableTab:'Gold Prices', faqDebtTab:'FAQ & Debt Zakat',
+                country:'Country', yemenCity:'Yemen Rate', rate:'Exchange Rate', parallelRate:'Parallel Rate',
+                manualSettings:'Manual Settings', zakatType:'Zakat Type', amount:'Amount',
+                goldWeight:'Gold Weight (g)', karat:'Karat', silverWeight:'Silver Weight (g)',
+                stocksValue:'Stock Value', animalCount:'Number of Heads', calculate:'Calculate Zakat',
+                share:'Share', print:'Print', reminder:'Annual Reminder', historyTitle:'History',
+                noHistory:'No previous operations', clearHistory:'Clear History', knowledgeTitle:'Zakat Rulings',
+                reminderSet:'✅ Reminder activated', reminderNotSupported:'Browser does not support notifications'
+            },
+            fr: {
+                refresh:'Actualiser', tabCalc:'Calculatrice', tabHistory:'Historique', tabKnowledge:'Règles',
+                fitrTab:'Zakat Fitr', advancedTab:'Cultures & Rikaz', businessTab:'Zakat Entreprise',
+                distTab:'Distribution & Calendrier', shareTab:'Infographie', converterTab:'Convertisseur',
+                goldTableTab:'Prix de l\'or', faqDebtTab:'FAQ & Dettes',
+                country:'Pays', yemenCity:'Taux Yémen', rate:'Taux de change', parallelRate:'Taux parallèle',
+                manualSettings:'Paramètres manuels', zakatType:'Type de Zakat', amount:'Montant',
+                goldWeight:'Poids or (g)', karat:'Carat', silverWeight:'Poids argent (g)',
+                stocksValue:'Valeur actions', animalCount:'Nombre de têtes', calculate:'Calculer Zakat',
+                share:'Partager', print:'Imprimer', reminder:'Rappel annuel', historyTitle:'Historique',
+                noHistory:'Aucune opération', clearHistory:'Effacer historique', knowledgeTitle:'Règles de Zakat',
+                reminderSet:'✅ Rappel activé', reminderNotSupported:'Navigateur ne supporte pas les notifications'
+            }
+        };
+        let currentLang = 'ar';
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                const key = el.getAttribute('data-lang');
+                if (translations[lang]?.[key]) el.textContent = translations[lang][key];
+            });
+            if (selectedCountry) updateInputCurrency();
+        }
+        function t(key) { return translations[currentLang]?.[key] || translations['ar'][key] || key; }
+
+        // ========== DATA ==========
+        const countries = window.ZAKATY_DATA.COUNTRIES;
+
+        let goldPriceUSD = 85, silverPriceUSD = 1.06, exchangeRatesCache = {};
+        let selectedCountry = null, selectedYemenCity = null, isOnline = false;
+        let currentZakatType = 'money', manualGoldPrice = null, manualExchangeRate = null, parallelRate = null;
+        let lastResultText = '';
+        const YEMEN_RATES = window.ZAKATY_DATA.YEMEN_RATES;
+        const $ = id => document.getElementById(id);
+
+        function populateCountryDropdown() {
+            let html = '';
+            countries.forEach(c => html += `<option value="${c.code}">${c.name} (${c.currency})</option>`);
+            $('countrySelect').innerHTML = html;
+        }
+        function getCountryByCode(code) { return countries.find(c => c.code === code); }
+        function onCountryChange() {
+            selectedCountry = getCountryByCode($('countrySelect').value);
+            selectedYemenCity = null;
+            if (selectedCountry.yemen) {
+                $('yemenCityGroup').style.display = 'block';
+                selectYemenCity('sanaa');
+            } else {
+                $('yemenCityGroup').style.display = 'none';
+            }
+            updateAllDisplays();
+            updateInputCurrency();
+            clearResults();
+        }
+        function selectYemenCity(city) {
+            selectedYemenCity = city;
+            $('btnSanaa').classList.toggle('active', city === 'sanaa');
+            $('btnAden').classList.toggle('active', city === 'aden');
+            updateAllDisplays();
+            updateInputCurrency();
+            clearResults();
+        }
+        function onZakatTypeChange() {
+            currentZakatType = $('zakatType').value;
+            $('inputMoney').style.display = currentZakatType === 'money' ? 'block' : 'none';
+            $('inputGold').style.display = currentZakatType === 'gold' ? 'block' : 'none';
+            $('inputSilver').style.display = currentZakatType === 'silver' ? 'block' : 'none';
+            $('inputStocks').style.display = currentZakatType === 'stocks' ? 'block' : 'none';
+            $('inputAnimals').style.display = ['sheep','cows','camels'].includes(currentZakatType) ? 'block' : 'none';
+            clearResults();
+        }
+        function getCurrentCurrency() { return selectedCountry ? selectedCountry.currency : ''; }
+        function getEffectiveExchangeRate() {
+            if (parallelRate !== null) return parallelRate;
+            if (manualExchangeRate !== null) return manualExchangeRate;
+            if (!selectedCountry) return null;
+            if (selectedCountry.yemen) return selectedYemenCity === 'sanaa' ? YEMEN_RATES.sanaa : YEMEN_RATES.aden;
+            if (selectedCountry.api && exchangeRatesCache[selectedCountry.iso]) return exchangeRatesCache[selectedCountry.iso];
+            return selectedCountry.manualRate || 1;
+        }
+        function getEffectiveGoldPrice() { return manualGoldPrice !== null ? manualGoldPrice : goldPriceUSD; }
+        function getEffectiveSilverPrice() { return silverPriceUSD; }
+
+        function updateAllDisplays() {
+            if (!selectedCountry) return;
+            const rate = getEffectiveExchangeRate();
+            const currency = selectedCountry.currency;
+            const localGold = getEffectiveGoldPrice() * rate;
+            const localSilver = getEffectiveSilverPrice() * rate;
+            $('localGoldPrice').textContent = localGold.toFixed(2) + ' ' + currency;
+            $('localSilverPrice').textContent = localSilver.toFixed(2) + ' ' + currency;
+            $('localNisab').textContent = (localGold * 85).toFixed(2) + ' ' + currency;
+            $('localSilverNisab').textContent = (localSilver * 595).toFixed(2) + ' ' + currency;
+            $('rateDisplay').textContent = `1 USD = ${rate.toLocaleString('ar-SA')} ${currency}`;
+            $('goldUsdDisplay').textContent = getEffectiveGoldPrice().toFixed(2);
+            $('silverUsdDisplay').textContent = getEffectiveSilverPrice().toFixed(2);
+            $('statusText').textContent = isOnline ? (currentLang==='ar'?'مباشر':'Live') : (currentLang==='ar'?'غير متصل':'Offline');
+        }
+        function updateInputCurrency() {
+            if (selectedCountry) $('wealthAmount').placeholder = `${t('amount')} (${getCurrentCurrency()})`;
+        }
+        function clearResults() { $('resultBox').style.display = 'none'; $('resultContent').innerHTML = ''; lastResultText = ''; }
+        function onParallelRateToggle() {
+            $('parallelRateInput').style.display = $('useParallelRate').checked ? 'inline-block' : 'none';
+            if (!$('useParallelRate').checked) { parallelRate = null; updateAllDisplays(); clearResults(); }
+        }
+        function onParallelRateChange() {
+            const v = parseFloat($('parallelRateInput').value);
+            parallelRate = !isNaN(v) && v > 0 ? v : null;
+            updateAllDisplays(); clearResults();
+        }
+        function onManualInputChange() {
+            const g = $('manualGold').value.trim();
+            manualGoldPrice = g !== '' && !isNaN(parseFloat(g)) && parseFloat(g) >= 0 ? parseFloat(g) : null;
+            const e = $('manualExchange').value.trim();
+            manualExchangeRate = e !== '' && !isNaN(parseFloat(e)) && parseFloat(e) > 0 ? parseFloat(e) : null;
+            updateAllDisplays(); clearResults();
+        }
+        function clearManual() {
+            $('manualGold').value = ''; $('manualExchange').value = '';
+            manualGoldPrice = null; manualExchangeRate = null;
+            updateAllDisplays(); clearResults();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            const tabEl = document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+            if (tabEl) tabEl.classList.add('active');
+            // Highlight the first button in the row if it's an external link tab? No, just for internal tabs.
+            if (['calc','history','knowledge'].includes(tab)) {
+                const btn = document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`);
+                if (btn) btn.classList.add('active');
+            }
+            if (tab === 'history') loadHistory();
+        }
+
+        // ========== API ==========
+        async function fetchGoldPrice() {
+            return window.ZAKATY_API.fetchGoldPriceUSD();
+        }
+        async function fetchSilverPrice() {
+            return window.ZAKATY_API.fetchSilverPriceUSD();
+        }
+        async function fetchExchangeRates() {
+            const rates = await window.ZAKATY_API.fetchExchangeRates();
+            if (rates) {
+                for (const [k, v] of Object.entries(rates)) {
+                    exchangeRatesCache[k] = Math.round(v * 100) / 100;
+                }
+                return true;
+            }
+            return false;
+        }
+        async function refreshPrices() {
+            const [g, s, ok] = await Promise.all([fetchGoldPrice(), fetchSilverPrice(), fetchExchangeRates()]);
+            if (g) { goldPriceUSD = g; isOnline = true; } else isOnline = false;
+            if (s) { silverPriceUSD = s; isOnline = true; }
+            if (ok) isOnline = true;
+            updateAllDisplays();
+            saveCache();
+        }
+        function saveCache() { try { localStorage.setItem('zakat_main_v6', JSON.stringify({ gold: goldPriceUSD, silver: silverPriceUSD, rates: exchangeRatesCache, online: isOnline, time: Date.now() })); } catch (e) {} }
+        function loadCache() { try { const raw = localStorage.getItem('zakat_main_v6'); if (raw) { const d = JSON.parse(raw); if (d.gold) goldPriceUSD = d.gold; if (d.silver) silverPriceUSD = d.silver; if (d.rates) exchangeRatesCache = d.rates; if (d.online) isOnline = d.online; } } catch (e) {} }
+
+        // ========== CALCULATION ==========
+        function calculate() {
+            if (!selectedCountry) { alert(t('country') + '!'); return; }
+            if (selectedCountry.yemen && !selectedYemenCity) { alert(t('yemenCity') + '!'); return; }
+            const rate = getEffectiveExchangeRate();
+            if (!rate || rate <= 0) { alert(t('rate') + '!'); return; }
+            const goldLocal = getEffectiveGoldPrice() * rate;
+            const currency = selectedCountry.currency;
+            let html = '', shareText = '';
+            const now = new Date().toLocaleDateString('ar-SA');
+
+            if (currentZakatType === 'money') {
+                const amount = parseFloat($('wealthAmount').value);
+                if (isNaN(amount) || amount < 0) { alert(t('amount')); return; }
+                const nisab = goldLocal * 85;
+                html += `<div class="result-item"><span>نصاب (85غ ذهب)</span><span>${nisab.toFixed(2)} ${currency}</span></div>`;
+                if (amount >= nisab) {
+                    const zakat = amount * 0.025;
+                    html += `<div class="result-item"><span>الزكاة (2.5%)</span><span class="highlight-value">${zakat.toFixed(2)} ${currency}</span></div>`;
+                    shareText = `💰 زكاة المال: ${zakat.toFixed(2)} ${currency} (${selectedCountry.name})`;
+                } else { html += `<div class="result-item"><span>الزكاة</span><span style="color:var(--red)">لا تجب</span></div>`; shareText = `المال لم يبلغ النصاب`; }
+            } else if (currentZakatType === 'gold') {
+                const grams = parseFloat($('goldGrams').value);
+                if (isNaN(grams) || grams < 0) { alert(t('goldWeight')); return; }
+                const karat = parseInt($('goldKarat').value);
+                const pure = grams * (karat / 24);
+                html += `<div class="result-item"><span>وزن خالص (24K)</span><span>${pure.toFixed(2)} غرام</span></div>`;
+                if (pure >= 85) {
+                    const zakatG = pure * 0.025;
+                    html += `<div class="result-item"><span>الزكاة</span><span class="highlight-value">${zakatG.toFixed(3)} غرام (≈ ${(zakatG*goldLocal).toFixed(2)} ${currency})</span></div>`;
+                    shareText = `🥇 زكاة الذهب: ${zakatG.toFixed(3)}غ خالص (${selectedCountry.name})`;
+                } else { html += `<div class="result-item"><span>الزكاة</span><span style="color:var(--red)">لا تجب</span></div>`; }
+            } else if (currentZakatType === 'silver') {
+                const grams = parseFloat($('silverGrams').value);
+                if (isNaN(grams) || grams < 0) { alert(t('silverWeight')); return; }
+                html += `<div class="result-item"><span>نصاب الفضة</span><span>595 غرام</span></div>`;
+                if (grams >= 595) {
+                    const zakatG = grams * 0.025;
+                    html += `<div class="result-item"><span>زكاة الفضة</span><span class="highlight-value">${zakatG.toFixed(3)} غرام</span></div>`;
+                    shareText = `🥈 زكاة الفضة: ${zakatG.toFixed(3)}غ (${selectedCountry.name})`;
+                } else { html += `<div class="result-item"><span>الزكاة</span><span style="color:var(--red)">لا تجب</span></div>`; }
+            } else if (currentZakatType === 'stocks') {
+                const value = parseFloat($('stocksValue').value);
+                if (isNaN(value) || value < 0) { alert(t('stocksValue')); return; }
+                const nisab = goldLocal * 85;
+                if (value >= nisab) {
+                    const zakat = value * 0.025;
+                    html += `<div class="result-item"><span>زكاة الأسهم</span><span class="highlight-value">${zakat.toFixed(2)} ${currency}</span></div>`;
+                    shareText = `📈 زكاة الأسهم: ${zakat.toFixed(2)} ${currency} (${selectedCountry.name})`;
+                } else { html += `<div class="result-item"><span>الزكاة</span><span style="color:var(--red)">لا تجب</span></div>`; }
+            } else {
+                const count = parseInt($('animalCount').value);
+                if (isNaN(count) || count < 0) { alert(t('animalCount')); return; }
+                let zakat = '';
+                if (currentZakatType === 'sheep') zakat = getSheepZakat(count);
+                else if (currentZakatType === 'cows') zakat = getCowZakat(count);
+                else zakat = getCamelZakat(count);
+                html += `<div class="result-item"><span>العدد</span><span>${count}</span></div><div class="result-item"><span>الزكاة</span><span>${zakat}</span></div>`;
+                shareText = `🐾 زكاة الأنعام: ${zakat} (${selectedCountry.name})`;
+            }
+
+            $('resultContent').innerHTML = `<div class="title">📋 نتيجة الزكاة - ${now}</div>${html}`;
+            $('resultBox').style.display = 'block';
+            lastResultText = shareText + ' | حاسبة الزكاة الشاملة';
+            saveToHistory(shareText);
+        }
+
+        function getSheepZakat(c) { if (c < 40) return 'لا زكاة'; if (c <= 120) return 'شاة واحدة'; if (c <= 200) return 'شاتان'; if (c <= 399) return '3 شياه'; return `${Math.floor(c/100)} شاة`; }
+        function getCowZakat(c) { if (c < 30) return 'لا زكاة'; if (c <= 39) return 'تبيع'; if (c <= 59) return 'مسنة'; if (c <= 69) return 'تبيعان'; return 'حسب القاعدة'; }
+        function getCamelZakat(c) { if (c < 5) return 'لا زكاة'; if (c <= 9) return 'شاة'; if (c <= 14) return 'شاتان'; if (c <= 19) return '3 شياه'; return 'حسب القاعدة'; }
+
+        function shareResult() {
+            if (!lastResultText) { alert(t('calculate') + '!'); return; }
+            window.ZAKATY_API.copyText(lastResultText).then(ok => showToast(ok ? '✅ تم النسخ' : '⚠️ تعذر النسخ تلقائياً'));
+        }
+        function printResult() { window.print(); }
+
+        function saveToHistory(text) {
+            const history = JSON.parse(localStorage.getItem('zakat_history') || '[]');
+            history.unshift({ text, date: new Date().toISOString(), country: selectedCountry?.name, type: currentZakatType });
+            if (history.length > 10) history.length = 10;
+            localStorage.setItem('zakat_history', JSON.stringify(history));
+        }
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('zakat_history') || '[]');
+            $('historyList').innerHTML = history.length === 0 ? `<p style="color:var(--text2);">${t('noHistory')}</p>` : history.map(h => `<div class="history-item"><span>${h.text}</span><small>${new Date(h.date).toLocaleDateString('ar-SA')} - ${h.country||''}</small></div>`).join('');
+        }
+        function clearHistory() { localStorage.removeItem('zakat_history'); loadHistory(); }
+
+        function setReminder() {
+            if (!('Notification' in window)) { alert(t('reminderNotSupported')); return; }
+            Notification.requestPermission().then(perm => {
+                if (perm === 'granted') {
+                    const next = Date.now() + (354 * 24 * 60 * 60 * 1000);
+                    localStorage.setItem('zakat_reminder', next);
+                    $('reminderStatus').textContent = t('reminderSet');
+                    showToast('⏰ ' + t('reminderSet'));
+                    // يتم التحقق من الموعد السنوي عند فتح التطبيق لتفادي تجاوز حد setTimeout (24.8 يوم).
+                }
+            });
+        }
+
+        function showToast(msg) {
+            const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+            document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+        }
+
+        // PWA Service Worker
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+        }
+
+        // Init
+        populateCountryDropdown();
+        $('countrySelect').value = 'YEM';
+        onCountryChange();
+        onZakatTypeChange();
+        loadCache();
+        updateAllDisplays();
+        refreshPrices();
+        setInterval(refreshPrices, 30 * 60 * 1000);
+        initSplash();
+        const rem = localStorage.getItem('zakat_reminder');
+        if (rem) {
+            const dueTs = parseInt(rem, 10);
+            if (Date.now() >= dueTs) {
+                $('reminderStatus').textContent = '🔔 حان موعد إخراج الزكاة السنوية!';
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification('🕌 تذكير الزكاة', { body: 'حان موعد إخراج الزكاة السنوية' });
+                }
+            } else {
+                const dueDate = new Date(dueTs).toLocaleDateString('ar-SA');
+                $('reminderStatus').textContent = `⏰ تذكير مفعل (الموعد القادم: ${dueDate})`;
+            }
+        }
+    </script>
+</body>
+</html>

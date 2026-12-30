@@ -1,0 +1,33 @@
+{
+  "name": "زكاتي - حاسبة الزكاة الشاملة",
+  "short_name": "زكاتي",
+  "description": "حاسبة الزكاة الشاملة لجميع الدول العربية والإسلامية مع دعم خاص لصرف صنعاء وعدن، وأسعار الذهب والفضة، وزكاة الفطر والشركات والديون والزروع.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#000000",
+  "theme_color": "#d4a843",
+  "categories": ["finance", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محول العملات - جميع الدول مع صرف صنعاء وعدن</title>
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #0a0a0a;
+            --gold: #d4a843;
+            --gold-light: #f0d78c;
+            --text: #ffffff;
+            --text2: #aaaaaa;
+            --border: #222222;
+            --radius: 16px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.5);
+            --glow: 0 0 20px rgba(212,168,67,0.2);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 10px;
+        }
+        .container { max-width: 700px; margin: 0 auto; padding: 10px; display: flex; flex-direction: column; gap: 16px; }
+        .header { text-align: center; padding: 10px; }
+        .header h1 { font-size: 2rem; font-weight: 900; color: var(--gold); }
+        .sub { color: var(--text2); font-size: 0.9rem; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+        .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; padding: 8px 16px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
+        .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+        .form-group { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 0.85rem; font-weight: 600; }
+        select, input {
+            background: #111; border: 1px solid var(--border); color: var(--text);
+            padding: 12px 14px; border-radius: 10px; font-size: 1rem; font-family: inherit; width: 100%; outline: none;
+        }
+        select:focus, input:focus { border-color: var(--gold); }
+        .swap-btn {
+            background: var(--card); border: 1px solid var(--gold); color: var(--gold);
+            width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 1.3rem; transition: 0.3s; align-self: center; margin: 0 6px;
+        }
+        .swap-btn:hover { background: rgba(212,168,67,0.15); }
+        .result-box {
+            background: #111; border: 1px solid var(--gold); border-radius: 12px;
+            padding: 16px; text-align: center; margin-top: 8px;
+        }
+        .result-amount { font-size: 2.2rem; font-weight: 900; color: var(--gold-light); }
+        .result-rate { font-size: 0.9rem; color: var(--text2); margin-top: 6px; }
+        .yemen-options { display: flex; gap: 8px; margin-top: 6px; }
+        .yemen-options button { flex:1; padding:8px; border:2px solid var(--border); background:transparent; color:var(--text); border-radius:8px; cursor:pointer; font-weight:600; }
+        .yemen-options button.active { border-color: var(--gold); color: var(--gold); background: rgba(212,168,67,0.1); }
+        .last-update { font-size: 0.75rem; color: var(--text2); text-align: center; }
+    </style>
+    <meta name="theme-color" content="#d4a843">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/api.js"></script>
+</head>
+<body>
+    <div class="container">
+    <nav class="zakaty-subnav" aria-label="التنقل بين حاسبات زكاتي">
+        <a href="../index.html" class="zakaty-back-btn">🏠 الرئيسية</a>
+        <div class="zakaty-quick-links">
+            <a href="zakat_fitr.html">🌙 الفطر</a> <a href="zakat_advanced.html">🌾 الزروع والركاز</a> <a href="zakat_business.html">🏢 الشركات</a> <a href="zakat_debts.html">💳 الديون</a> <a href="zakat_distribution.html">📊 المصارف</a> <a href="zakat_infographic.html">📸 إنفوجرافيك</a> <a href="zakat_faq_debt.html">❓ أسئلة شائعة</a> <a href="currency_converter.html" class="active">💱 محول العملات</a> <a href="gold_table.html">🪙 أسعار الذهب</a>
+        </div>
+    </nav>
+        <div class="header">
+            <h1>💱 محول العملات</h1>
+            <div class="sub">أسعار مباشرة لجميع العملات العربية والإسلامية مع صرف صنعاء وعدن</div>
+        </div>
+
+        <div class="top-bar">
+            <a href="../index.html" class="btn-outline">↩️ العودة للحاسبة الرئيسية</a>
+            <span class="last-update" id="updateTime">جاري جلب الأسعار...</span>
+        </div>
+
+        <div class="card">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>💰 المبلغ</label>
+                    <input type="number" id="amount" placeholder="أدخل المبلغ" value="1" min="0" step="any" oninput="convert()">
+                </div>
+            </div>
+
+            <div class="form-row" style="align-items:center;">
+                <div class="form-group">
+                    <label>من</label>
+                    <select id="fromCurrency" onchange="onFromCurrencyChange()"></select>
+                </div>
+                <button class="swap-btn" onclick="swapCurrencies()" title="تبديل">⇄</button>
+                <div class="form-group">
+                    <label>إلى</label>
+                    <select id="toCurrency" onchange="onToCurrencyChange()"></select>
+                </div>
+            </div>
+
+            <!-- Yemen options for FROM -->
+            <div class="yemen-options" id="fromYemenOptions" style="display:none;">
+                <button id="fromSanaa" onclick="selectFromYemen('sanaa')">🏙️ صرف صنعاء (530)</button>
+                <button id="fromAden" onclick="selectFromYemen('aden')">🌊 صرف عدن (1600)</button>
+            </div>
+
+            <!-- Yemen options for TO -->
+            <div class="yemen-options" id="toYemenOptions" style="display:none;">
+                <button id="toSanaa" onclick="selectToYemen('sanaa')">🏙️ صرف صنعاء (530)</button>
+                <button id="toAden" onclick="selectToYemen('aden')">🌊 صرف عدن (1600)</button>
+            </div>
+
+            <div class="result-box">
+                <div class="result-amount" id="resultAmount">0.00</div>
+                <div class="result-rate" id="resultRate">اختر العملات للتحويل</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== CURRENCY DATA ==========
+        const currencies = [
+            { code: 'USD', name: 'دولار أمريكي', flag: '🇺🇸' },
+            { code: 'EUR', name: 'يورو', flag: '🇪🇺' },
+            { code: 'SAR', name: 'ريال سعودي', flag: '🇸🇦' },
+            { code: 'AED', name: 'درهم إماراتي', flag: '🇦🇪' },
+            { code: 'KWD', name: 'دينار كويتي', flag: '🇰🇼' },
+            { code: 'QAR', name: 'ريال قطري', flag: '🇶🇦' },
+            { code: 'BHD', name: 'دينار بحريني', flag: '🇧🇭' },
+            { code: 'OMR', name: 'ريال عُماني', flag: '🇴🇲' },
+            { code: 'JOD', name: 'دينار أردني', flag: '🇯🇴' },
+            { code: 'LBP', name: 'ليرة لبنانية', flag: '🇱🇧' },
+            { code: 'SYP', name: 'ليرة سورية', flag: '🇸🇾' },
+            { code: 'IQD', name: 'دينار عراقي', flag: '🇮🇶' },
+            { code: 'EGP', name: 'جنيه مصري', flag: '🇪🇬' },
+            { code: 'SDG', name: 'جنيه سوداني', flag: '🇸🇩' },
+            { code: 'LYD', name: 'دينار ليبي', flag: '🇱🇾' },
+            { code: 'TND', name: 'دينار تونسي', flag: '🇹🇳' },
+            { code: 'DZD', name: 'دينار جزائري', flag: '🇩🇿' },
+            { code: 'MAD', name: 'درهم مغربي', flag: '🇲🇦' },
+            { code: 'MRU', name: 'أوقية موريتانية', flag: '🇲🇷' },
+            { code: 'YER', name: 'ريال يمني', flag: '🇾🇪', yemen: true },
+            { code: 'ILS', name: 'شيكل فلسطيني', flag: '🇵🇸' },
+            { code: 'TRY', name: 'ليرة تركية', flag: '🇹🇷' },
+            { code: 'IRR', name: 'ريال إيراني', flag: '🇮🇷' },
+            { code: 'PKR', name: 'روبية باكستانية', flag: '🇵🇰' },
+            { code: 'IDR', name: 'روبية إندونيسية', flag: '🇮🇩' },
+            { code: 'MYR', name: 'رينجت ماليزي', flag: '🇲🇾' },
+            { code: 'NGN', name: 'نايرا نيجيري', flag: '🇳🇬' },
+            { code: 'BDT', name: 'تاكا بنغلاديشي', flag: '🇧🇩' },
+            { code: 'KZT', name: 'تينج كازاخستاني', flag: '🇰🇿' },
+            { code: 'UZS', name: 'سوم أوزبكستاني', flag: '🇺🇿' },
+            { code: 'AFN', name: 'أفغاني', flag: '🇦🇫' },
+        ];
+
+        // Yemen rates (1 USD to YER)
+        const YEMEN_RATES = window.ZAKATY_DATA.YEMEN_RATES;
+
+        // Fixed fallback rates (approximate)
+        const FALLBACK_RATES = {
+            USD:1, EUR:0.92, SAR:3.75, AED:3.67, KWD:0.31, QAR:3.64, BHD:0.38, OMR:0.38,
+            JOD:0.71, LBP:89500, SYP:14750, IQD:1310, EGP:48.5, SDG:600, LYD:4.8, TND:3.1,
+            DZD:134, MAD:10, MRU:350, YER:530, ILS:3.7, TRY:32, IRR:600000, PKR:278,
+            IDR:16200, MYR:4.7, NGN:1500, BDT:117, KZT:460, UZS:12600, AFN:71
+        };
+
+        let liveRates = {}; // fetched from API
+        let fromYemenCity = 'sanaa';
+        let toYemenCity = 'sanaa';
+
+        const $ = id => document.getElementById(id);
+
+        function populateDropdowns() {
+            let html = '';
+            currencies.forEach(c => {
+                html += `<option value="${c.code}">${c.flag} ${c.name} (${c.code})</option>`;
+            });
+            $('fromCurrency').innerHTML = html;
+            $('toCurrency').innerHTML = html;
+            $('fromCurrency').value = 'USD';
+            $('toCurrency').value = 'SAR';
+            onFromCurrencyChange();
+            onToCurrencyChange();
+        }
+
+        function getRateFor(code) {
+            // إذا كان يمني، استخدم سعر الصرف المختار
+            if (code === 'YER') {
+                // سنتعامل معه بشكل خاص في convert()
+                return null; // special handling
+            }
+            if (liveRates[code]) return liveRates[code];
+            if (FALLBACK_RATES[code]) return FALLBACK_RATES[code];
+            return null;
+        }
+
+        function getYemenRate(city) {
+            return YEMEN_RATES[city] || YEMEN_RATES['sanaa'];
+        }
+
+        function onFromCurrencyChange() {
+            const code = $('fromCurrency').value;
+            $('fromYemenOptions').style.display = code === 'YER' ? 'flex' : 'none';
+            if (code === 'YER') {
+                $('fromSanaa').classList.toggle('active', fromYemenCity === 'sanaa');
+                $('fromAden').classList.toggle('active', fromYemenCity === 'aden');
+            }
+            convert();
+        }
+
+        function onToCurrencyChange() {
+            const code = $('toCurrency').value;
+            $('toYemenOptions').style.display = code === 'YER' ? 'flex' : 'none';
+            if (code === 'YER') {
+                $('toSanaa').classList.toggle('active', toYemenCity === 'sanaa');
+                $('toAden').classList.toggle('active', toYemenCity === 'aden');
+            }
+            convert();
+        }
+
+        function selectFromYemen(city) {
+            fromYemenCity = city;
+            $('fromSanaa').classList.toggle('active', city === 'sanaa');
+            $('fromAden').classList.toggle('active', city === 'aden');
+            convert();
+        }
+
+        function selectToYemen(city) {
+            toYemenCity = city;
+            $('toSanaa').classList.toggle('active', city === 'sanaa');
+            $('toAden').classList.toggle('active', city === 'aden');
+            convert();
+        }
+
+        function getEffectiveRate(code, yemenCity) {
+            if (code === 'YER') return getYemenRate(yemenCity);
+            const rate = getRateFor(code);
+            return rate || 1;
+        }
+
+        function convert() {
+            const amount = parseFloat($('amount').value) || 0;
+            const fromCode = $('fromCurrency').value;
+            const toCode = $('toCurrency').value;
+
+            if (!fromCode || !toCode) {
+                $('resultAmount').textContent = '0.00';
+                $('resultRate').textContent = 'اختر العملات';
+                return;
+            }
+
+            const fromRate = getEffectiveRate(fromCode, fromYemenCity);
+            const toRate = getEffectiveRate(toCode, toYemenCity);
+
+            if (!fromRate || !toRate) {
+                $('resultAmount').textContent = '--';
+                $('resultRate').textContent = 'بيانات غير متوفرة';
+                return;
+            }
+
+            // التحويل عبر الدولار
+            const amountInUSD = amount / fromRate;
+            const result = amountInUSD * toRate;
+            const exchangeRate = toRate / fromRate;
+
+            const fromCur = currencies.find(c => c.code === fromCode);
+            const toCur = currencies.find(c => c.code === toCode);
+
+            const fromLabel = fromCode === 'YER' ? `${fromCur.name} (${fromYemenCity === 'sanaa' ? 'صنعاء' : 'عدن'})` : fromCur.name;
+            const toLabel = toCode === 'YER' ? `${toCur.name} (${toYemenCity === 'sanaa' ? 'صنعاء' : 'عدن'})` : toCur.name;
+
+            $('resultAmount').textContent = `${toCur.flag} ${result.toFixed(2)} ${toCode}`;
+            $('resultRate').textContent = `1 ${fromCode} = ${exchangeRate.toFixed(4)} ${toCode} (${fromLabel} → ${toLabel})`;
+        }
+
+        function swapCurrencies() {
+            const fromVal = $('fromCurrency').value;
+            const toVal = $('toCurrency').value;
+            // Swap Yemen cities too if both are YER
+            const tempCity = fromYemenCity;
+            $('fromCurrency').value = toVal;
+            $('toCurrency').value = fromVal;
+            if (fromVal === 'YER') { toYemenCity = fromYemenCity; }
+            if (toVal === 'YER') { fromYemenCity = toYemenCity; }
+            onFromCurrencyChange();
+            onToCurrencyChange();
+            convert();
+        }
+
+        async function fetchLiveRates() {
+            $('updateTime').textContent = '⏳ جاري جلب الأسعار...';
+            const codes = currencies.map(c => c.code).filter(c => c !== 'YER').join(',');
+            try {
+                const resp = await fetch(`https://api.frankfurter.app/latest?from=USD&to=${codes}`, { signal: AbortSignal.timeout(8000) });
+                if (!resp.ok) throw new Error('API error');
+                const data = await resp.json();
+                if (data && data.rates) {
+                    liveRates = data.rates;
+                    liveRates['USD'] = 1;
+                    $('updateTime').textContent = '✅ تم تحديث الأسعار: ' + new Date().toLocaleTimeString('ar-SA');
+                    convert();
+                    try { localStorage.setItem('converter_rates', JSON.stringify(liveRates)); } catch(e){}
+                    return;
+                }
+            } catch(e) {
+                console.warn('Fetch failed, trying cache...');
+            }
+            // Fallback to cache
+            try {
+                const cache = JSON.parse(localStorage.getItem('converter_rates'));
+                if (cache && Object.keys(cache).length > 5) {
+                    liveRates = cache;
+                    $('updateTime').textContent = '⚠️ أسعار مخزنة: ' + new Date().toLocaleTimeString('ar-SA');
+                    convert();
+                    return;
+                }
+            } catch(e) {}
+            // Use fallback
+            liveRates = {};
+            $('updateTime').textContent = '⚠️ أسعار تقريبية (غير متصل)';
+            convert();
+        }
+
+        // Init
+        populateDropdowns();
+        fetchLiveRates();
+        setInterval(fetchLiveRates, 15 * 60 * 1000);
+    </script>
+<footer class="zakaty-footer">
+        تطبيق <strong>زكاتي</strong> مفتوح المصدر •
+        <a href="https://github.com/Abdullahalnahari/zakaty" target="_blank" rel="noopener noreferrer">GitHub</a>
+        • <a href="../index.html">العودة للرئيسية</a>
+    </footer>
+</body>
+</html>

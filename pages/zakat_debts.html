@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة زكاة الديون | Debt Zakat Calculator</title>
+    <style>
+        :root {
+            --bg: #0b0c10; --card: #15171f; --gold: #d4a843; --gold-light: #f0d78c;
+            --text: #eaeaea; --text2: #9a9a9a; --border: #2a2d37; --green: #2ecc71;
+            --red: #e74c3c; --radius: 16px; --shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg); color: var(--text); min-height: 100vh; padding: 10px;
+            background-image: radial-gradient(ellipse at 30% 20%, rgba(212,168,67,0.05) 0%, transparent 60%);
+        }
+        .app-container { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        .header { text-align: center; padding: 10px; }
+        .header h1 { font-size: 2rem; font-weight: 900; color: var(--gold); }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 16px; }
+        .lang-select { background: #0f1119; border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 8px; }
+        .main-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+        .form-group { flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 0.85rem; font-weight: 600; }
+        select, input {
+            background: #0f1119; border: 1px solid var(--border); color: var(--text);
+            padding: 10px 12px; border-radius: 10px; font-size: 0.95rem; font-family: inherit; width: 100%; outline: none;
+        }
+        select:focus, input:focus { border-color: var(--gold); }
+        .btn { padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; border: none; font-family: inherit; }
+        .btn-gold { background: linear-gradient(135deg, #b38a2e, #d4a843); color: #121212; }
+        .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+        .result-box { background: #15171f; border-radius: 12px; padding: 16px; border: 1px solid var(--border); margin-top: 12px; display: none; }
+        .result-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
+        .highlight-value { color: var(--gold-light); font-size: 1.1rem; font-weight: 700; }
+        .local-prices-box {
+            background: #0f1119; border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+            display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-around;
+        }
+        .price-item { text-align: center; }
+        .price-item .icon { font-size: 1.5rem; }
+        .price-item .label { font-size: 0.8rem; color: var(--text2); }
+        .price-item .value { font-weight: 700; color: var(--gold-light); font-size: 1.1rem; }
+        .progress-container { margin: 10px 0; background: #0f1119; border-radius: 8px; height: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; transition: width 0.5s; }
+        .progress-text { text-align: center; font-size: 0.8rem; margin-top: 4px; }
+        .yemen-options button { flex:1; padding:8px; border:2px solid var(--border); background:transparent; color:var(--text); border-radius:8px; cursor:pointer; }
+    </style>
+    <meta name="theme-color" content="#d4a843">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/api.js"></script>
+</head>
+<body>
+    <div class="app-container">
+    <nav class="zakaty-subnav" aria-label="التنقل بين حاسبات زكاتي">
+        <a href="../index.html" class="zakaty-back-btn">🏠 الرئيسية</a>
+        <div class="zakaty-quick-links">
+            <a href="zakat_fitr.html">🌙 الفطر</a> <a href="zakat_advanced.html">🌾 الزروع والركاز</a> <a href="zakat_business.html">🏢 الشركات</a> <a href="zakat_debts.html" class="active">💳 الديون</a> <a href="zakat_distribution.html">📊 المصارف</a> <a href="zakat_infographic.html">📸 إنفوجرافيك</a> <a href="zakat_faq_debt.html">❓ أسئلة شائعة</a> <a href="currency_converter.html">💱 محول العملات</a> <a href="gold_table.html">🪙 أسعار الذهب</a>
+        </div>
+    </nav>
+        <div class="header">
+            <h1>💵 حاسبة زكاة الديون</h1>
+            <p style="color:var(--text2);">لحساب زكاة الديون المستحقة لك (ديون مرجوة السداد)</p>
+        </div>
+
+        <div class="top-bar">
+            <select class="lang-select" id="langSelect" onchange="changeLanguage(this.value)">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+            </select>
+            <span style="color:var(--text2);">🟡 <span id="goldUsdDisplay">--</span> USD/g</span>
+            <a href="../index.html" class="btn btn-outline" style="text-decoration:none; font-size:0.9rem;">↩️ العودة للحاسبة الرئيسية</a>
+        </div>
+
+        <div class="main-card">
+            <div class="form-row">
+                <div class="form-group"><label data-lang="country">🌍 الدولة</label><select id="countrySelect" onchange="onCountryChange()"></select></div>
+                <div class="form-group" id="yemenCityGroup" style="display:none;"><label data-lang="yemenCity">📍 صرف اليمن</label>
+                    <div style="display:flex;gap:6px;"><button id="btnSanaa" onclick="selectYemenCity('sanaa')">صنعاء ~530</button><button id="btnAden" onclick="selectYemenCity('aden')">عدن ~1600</button></div>
+                </div>
+            </div>
+
+            <div class="local-prices-box">
+                <div class="price-item"><div class="icon">🟡</div><div class="label">سعر جرام الذهب</div><div class="value" id="localGoldPrice">--</div><small id="localGoldCurrency"></small></div>
+                <div class="price-item"><div class="icon">⚪</div><div class="label">سعر جرام الفضة</div><div class="value" id="localSilverPrice">--</div><small id="localSilverCurrency"></small></div>
+            </div>
+
+            <div class="form-group">
+                <label>💵 المبلغ المستحق لك (دين يُرجى سداده)</label>
+                <input type="number" id="debtAmount" placeholder="أدخل المبلغ بالعملة المحلية">
+                <small style="color:var(--text2);">تجب الزكاة في الديون المرجوة السداد إذا بلغت النصاب وحال عليها الحول.</small>
+            </div>
+
+            <button class="btn btn-gold" onclick="calculate()">✨ احسب الزكاة</button>
+
+            <div class="result-box" id="resultBox">
+                <div id="resultContent"></div>
+                <div id="progressSection" style="margin-top:12px;"></div>
+                <div style="display:flex;gap:8px;margin-top:8px;">
+                    <button class="btn btn-outline" onclick="shareResult()">📤 مشاركة</button>
+                    <button class="btn btn-outline" onclick="printResult()">🖨️ طباعة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== TRANSLATIONS ==========
+        const translations = {
+            ar: { country:'الدولة', yemenCity:'صرف اليمن', debtLabel:'المبلغ المستحق لك (دين)' },
+            en: { country:'Country', yemenCity:'Yemen Rate', debtLabel:'Amount owed to you (Debt)' },
+            fr: { country:'Pays', yemenCity:'Taux Yémen', debtLabel:'Montant dû (Dette)' }
+        };
+        let currentLang = 'ar';
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                const key = el.getAttribute('data-lang');
+                if (translations[lang]?.[key]) el.textContent = translations[lang][key];
+            });
+        }
+
+        // ========== COUNTRIES ==========
+        const countries = window.ZAKATY_DATA.COUNTRIES;
+
+        let goldPriceUSD = 85, silverPriceUSD = 1.06, exchangeRatesCache = {};
+        let selectedCountry = null, selectedYemenCity = null;
+        const YEMEN_RATES = window.ZAKATY_DATA.YEMEN_RATES;
+        const $ = id => document.getElementById(id);
+        let lastResultText = '';
+
+        function populateDropdown() {
+            let html = '';
+            countries.forEach(c => html += `<option value="${c.code}">${c.name} (${c.currency})</option>`);
+            $('countrySelect').innerHTML = html;
+        }
+        function onCountryChange() {
+            selectedCountry = countries.find(c => c.code === $('countrySelect').value);
+            if (selectedCountry.yemen) { $('yemenCityGroup').style.display = 'block'; selectYemenCity('sanaa'); }
+            else { $('yemenCityGroup').style.display = 'none'; }
+            updatePrices();
+        }
+        function selectYemenCity(city) {
+            selectedYemenCity = city;
+            $('btnSanaa').style.borderColor = city === 'sanaa' ? 'var(--gold)' : 'var(--border)';
+            $('btnAden').style.borderColor = city === 'aden' ? 'var(--gold)' : 'var(--border)';
+            updatePrices();
+        }
+        function getExchangeRate() {
+            if (!selectedCountry) return 1;
+            if (selectedCountry.yemen) return selectedYemenCity === 'sanaa' ? YEMEN_RATES.sanaa : YEMEN_RATES.aden;
+            if (selectedCountry.api && exchangeRatesCache[selectedCountry.iso]) return exchangeRatesCache[selectedCountry.iso];
+            return selectedCountry.manualRate || 1;
+        }
+        function updatePrices() {
+            if (!selectedCountry) return;
+            const rate = getExchangeRate();
+            const localGold = goldPriceUSD * rate;
+            const localSilver = silverPriceUSD * rate;
+            $('localGoldPrice').textContent = localGold.toFixed(2);
+            $('localGoldCurrency').textContent = selectedCountry.currency + '/غرام';
+            $('localSilverPrice').textContent = localSilver.toFixed(2);
+            $('localSilverCurrency').textContent = selectedCountry.currency + '/غرام';
+            $('goldUsdDisplay').textContent = goldPriceUSD.toFixed(2);
+        }
+        function clearResults() { $('resultBox').style.display = 'none'; }
+
+        function calculate() {
+            if (!selectedCountry) { alert('اختر الدولة'); return; }
+            if (selectedCountry.yemen && !selectedYemenCity) { alert('اختر صرف صنعاء أو عدن'); return; }
+            const rate = getExchangeRate();
+            const currency = selectedCountry.currency;
+            const goldLocal = goldPriceUSD * rate;
+            const nisab = goldLocal * 85; // 85 جرام ذهب
+            const debt = parseFloat($('debtAmount').value);
+            if (isNaN(debt) || debt < 0) { alert('أدخل مبلغاً صحيحاً'); return; }
+
+            let html = '';
+            html += `<div class="result-item"><span>سعر الذهب المحلي</span><span>${goldLocal.toFixed(2)} ${currency}/غرام</span></div>`;
+            html += `<div class="result-item"><span>نصاب الذهب (85 غرام)</span><span>${nisab.toFixed(2)} ${currency}</span></div>`;
+            html += `<div class="result-item"><span>الدين المستحق</span><span>${debt.toFixed(2)} ${currency}</span></div>`;
+
+            let progressHTML = '';
+            if (debt >= nisab) {
+                const zakat = debt * 0.025;
+                html += `<div class="result-item"><span>الزكاة الواجبة (2.5%)</span><span class="highlight-value">${zakat.toFixed(2)} ${currency}</span></div>`;
+                const pct = (debt / nisab) * 100;
+                progressHTML = `<div class="progress-container"><div class="progress-fill" style="width:100%;background:var(--green);"></div></div><div class="progress-text">✅ بلغ النصاب (${pct.toFixed(0)}%)</div>`;
+                lastResultText = `💵 زكاة الديون: ${zakat.toFixed(2)} ${currency}`;
+            } else {
+                html += `<div class="result-item"><span>الزكاة</span><span style="color:var(--red)">لا تجب (أقل من النصاب)</span></div>`;
+                const pct = (debt / nisab) * 100;
+                progressHTML = `<div class="progress-container"><div class="progress-fill" style="width:${pct}%;background:var(--red);"></div></div><div class="progress-text">❌ لم يبلغ النصاب (${pct.toFixed(0)}%)</div>`;
+                lastResultText = `الدين ${debt.toFixed(2)} ${currency} لم يبلغ النصاب`;
+            }
+
+            $('resultContent').innerHTML = html;
+            $('progressSection').innerHTML = progressHTML;
+            $('resultBox').style.display = 'block';
+        }
+
+        function shareResult() {
+            if (!lastResultText) return;
+            navigator.clipboard.writeText(lastResultText).then(() => alert('تم النسخ'));
+        }
+        function printResult() { window.print(); }
+
+        async function fetchPrices() {
+            try { const r = await fetch('https://api.metals.live/v1/spot/gold', { signal: AbortSignal.timeout(5000) }); const d = await r.json(); if (Array.isArray(d) && d[0]?.price) { goldPriceUSD = Math.round((parseFloat(d[0].price)/31.1035)*100)/100; } } catch(e){}
+            try { const r = await fetch('https://api.metals.live/v1/spot/silver', { signal: AbortSignal.timeout(5000) }); const d = await r.json(); if (Array.isArray(d) && d[0]?.price) { silverPriceUSD = Math.round((parseFloat(d[0].price)/31.1035)*100)/100; } } catch(e){}
+            try { const symbols = countries.filter(c=>c.api&&!c.yemen).map(c=>c.iso).join(','); const r = await fetch(`https://api.frankfurter.app/latest?from=USD&to=${symbols}`,{signal:AbortSignal.timeout(5000)}); const d = await r.json(); if(d.rates) for(const [k,v] of Object.entries(d.rates)) exchangeRatesCache[k]=Math.round(v*100)/100; } catch(e){}
+            updatePrices();
+        }
+
+        // Init
+        populateDropdown();
+        $('countrySelect').value = 'YEM';
+        onCountryChange();
+        fetchPrices();
+    </script>
+<footer class="zakaty-footer">
+        تطبيق <strong>زكاتي</strong> مفتوح المصدر •
+        <a href="https://github.com/Abdullahalnahari/zakaty" target="_blank" rel="noopener noreferrer">GitHub</a>
+        • <a href="../index.html">العودة للرئيسية</a>
+    </footer>
+</body>
+</html>

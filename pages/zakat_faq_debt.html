@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأسئلة الشائعة وحاسبة زكاة الديون | FAQ & Debt Zakat</title>
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #0a0a0a;
+            --card2: #111111;
+            --gold: #d4a843;
+            --gold-light: #f0d78c;
+            --text: #ffffff;
+            --text2: #aaaaaa;
+            --border: #222222;
+            --green: #2ecc71;
+            --red: #e74c3c;
+            --radius: 16px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.5);
+            --glow: 0 0 20px rgba(212,168,67,0.2);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 10px;
+        }
+        .container { max-width: 850px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding: 10px; }
+        .header { text-align: center; padding: 10px; }
+        .header h1 { font-size: 2rem; font-weight: 900; color: var(--gold-light); text-shadow: var(--glow); }
+        .sub { color: var(--text2); font-size: 0.9rem; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+        .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; padding: 8px 16px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; }
+        .tab-nav { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px; }
+        .tab-btn { flex: 1; padding: 10px; background: transparent; border: none; color: var(--text2); cursor: pointer; border-radius: 10px; font-weight: 600; font-family: inherit; font-size: 0.9rem; transition: 0.3s; }
+        .tab-btn.active { background: var(--gold); color: #000; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
+        .faq-item { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin: 6px 0; }
+        .faq-question { font-weight: 700; color: var(--gold); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .faq-answer { color: var(--text2); margin-top: 8px; display: none; line-height: 1.7; }
+        .faq-answer.open { display: block; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+        .form-group { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 0.85rem; font-weight: 600; }
+        select, input {
+            background: #111; border: 1px solid var(--border); color: var(--text);
+            padding: 10px 12px; border-radius: 10px; font-size: 0.95rem; font-family: inherit; width: 100%; outline: none;
+        }
+        select:focus, input:focus { border-color: var(--gold); }
+        .btn { padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; border: none; font-family: inherit; transition: 0.3s; font-size: 0.9rem; }
+        .btn-gold { background: linear-gradient(135deg, #b38a2e, #d4a843); color: #000; width: 100%; }
+        .btn-gold:hover { box-shadow: var(--glow); transform: translateY(-2px); }
+        .btn-sm { padding: 6px 12px; font-size: 0.75rem; }
+        .result-box { background: var(--card2); border: 1px solid var(--gold); border-radius: 12px; padding: 14px; margin-top: 10px; }
+        .result-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+        .highlight { color: var(--gold-light); font-weight: 700; font-size: 1.1rem; }
+        .yemen-options { display: flex; gap: 6px; margin-top: 6px; }
+        .yemen-options button { flex:1; padding:7px; border:2px solid var(--border); background:transparent; color:var(--text); border-radius:8px; cursor:pointer; font-weight:600; }
+        .yemen-options button.active { border-color: var(--gold); color: var(--gold); background: rgba(212,168,67,0.1); }
+    </style>
+    <meta name="theme-color" content="#d4a843">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/api.js"></script>
+</head>
+<body>
+    <div class="container">
+    <nav class="zakaty-subnav" aria-label="التنقل بين حاسبات زكاتي">
+        <a href="../index.html" class="zakaty-back-btn">🏠 الرئيسية</a>
+        <div class="zakaty-quick-links">
+            <a href="zakat_fitr.html">🌙 الفطر</a> <a href="zakat_advanced.html">🌾 الزروع والركاز</a> <a href="zakat_business.html">🏢 الشركات</a> <a href="zakat_debts.html">💳 الديون</a> <a href="zakat_distribution.html">📊 المصارف</a> <a href="zakat_infographic.html">📸 إنفوجرافيك</a> <a href="zakat_faq_debt.html" class="active">❓ أسئلة شائعة</a> <a href="currency_converter.html">💱 محول العملات</a> <a href="gold_table.html">🪙 أسعار الذهب</a>
+        </div>
+    </nav>
+        <div class="header">
+            <h1>❓💳 الأسئلة الشائعة وزكاة الديون</h1>
+            <div class="sub">أجوبة عن أحكام الزكاة • حاسبة خاصة لمن عليه ديون</div>
+        </div>
+
+        <div class="top-bar">
+            <a href="../index.html" class="btn-outline">↩️ العودة للحاسبة الرئيسية</a>
+        </div>
+
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('faq')">❓ الأسئلة الشائعة</button>
+            <button class="tab-btn" onclick="switchTab('debt')">💳 حاسبة زكاة الديون</button>
+        </div>
+
+        <!-- تبويب الأسئلة الشائعة -->
+        <div class="tab-content active" id="tabFaq">
+            <div class="card">
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">❓ ما هي الزكاة؟ <span>👇</span></div>
+                    <div class="faq-answer">الزكاة هي الركن الثالث من أركان الإسلام، وهي حق واجب في مال المسلمين بشروط مخصوصة، تُصرف لمستحقيها الشرعيين. وهي تطهير للمال والنفس.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">❓ هل تجب الزكاة في الذهب المستعمل (الحلي)؟ <span>👇</span></div>
+                    <div class="faq-answer">الراجح أن الحلي المباح (ذهب المرأة للزينة) تجب فيه الزكاة إذا بلغ النصاب وحال عليه الحول. النصاب 85 غراماً من الذهب الخالص، ونسبة الزكاة 2.5%.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">❓ كيف أحسب الحول (السنة القمرية)؟ <span>👇</span></div>
+                    <div class="faq-answer">الحول هو مرور سنة قمرية كاملة (354 يوماً تقريباً) على امتلاك النصاب. يمكن استخدام التقويم الهجري، أو إضافة 354 يوماً إلى تاريخ آخر زكاة.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">❓ ما الفرق بين زكاة الفطر وزكاة المال؟ <span>👇</span></div>
+                    <div class="faq-answer">زكاة الفطر واجبة على كل مسلم صغير أو كبير، وتُخرج في رمضان قبل صلاة العيد، ومقدارها صاع من طعام. أما زكاة المال فتجب على من يملك النصاب وحال عليه الحول.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">❓ هل تُخصم الديون من الزكاة؟ <span>👇</span></div>
+                    <div class="faq-answer">نعم، الديون المستحقة (التي يجب على الشخص سدادها) تُخصم من المال الخاضع للزكاة، ثم يُنظر: إن بلغ المتبقي النصاب تجب الزكاة.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">❓ ما حكم زكاة الأسهم والاستثمارات؟ <span>👇</span></div>
+                    <div class="faq-answer">تجب الزكاة في الأسهم بنسبة 2.5% من قيمتها السوقية إذا كانت معدة للتجارة، أو من أرباحها إذا كانت للاستثمار طويل الأجل، بشرط بلوغ النصاب وحولان الحول.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">❓ ما هو نصاب الأغنام والأبقار والإبل؟ <span>👇</span></div>
+                    <div class="faq-answer">نصاب الغنم 40 رأساً، ونصاب البقر 30 رأساً، ونصاب الإبل 5 رؤوس. وتختلف الأنصبة ومقدار الزكاة حسب العدد كما هو مفصل في السنة.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب حاسبة زكاة الديون -->
+        <div class="tab-content" id="tabDebt">
+            <div class="card">
+                <div class="form-row">
+                    <div class="form-group"><label>🌍 الدولة</label><select id="countrySelect" onchange="onCountryChange()"></select></div>
+                    <div class="form-group" id="yemenCityGroup" style="display:none;"><label>📍 صرف اليمن</label>
+                        <div class="yemen-options">
+                            <button id="btnSanaa" onclick="selectYemenCity('sanaa')">صنعاء ~530</button>
+                            <button id="btnAden" onclick="selectYemenCity('aden')">عدن ~1600</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:var(--card2); border-radius:12px; padding:12px; display:flex; justify-content:space-around; flex-wrap:wrap; gap:8px;">
+                    <div><span style="color:var(--text2);">🟡 جرام الذهب:</span> <span id="localGoldPrice" class="highlight">--</span></div>
+                    <div><span style="color:var(--text2);">📊 النصاب (85غ):</span> <span id="localNisab" class="highlight">--</span></div>
+                </div>
+
+                <div class="form-group"><label>💰 إجمالي المال الذي تملكه (نقد + ذهب + استثمارات)</label><input type="number" id="totalAssets" placeholder="أدخل المبلغ" step="any" min="0"></div>
+                <div class="form-group"><label>📤 إجمالي الديون المستحقة عليك</label><input type="number" id="totalDebt" placeholder="أدخل قيمة الديون" step="any" min="0"></div>
+                <button class="btn btn-gold" onclick="calculateDebtZakat()">✨ احسب الزكاة بعد خصم الديون</button>
+                <div class="result-box" id="debtResult" style="display:none;">
+                    <div id="debtResultContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tabs
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // FAQ Toggle
+        function toggleFaq(element) {
+            const answer = element.nextElementSibling;
+            answer.classList.toggle('open');
+            element.querySelector('span').textContent = answer.classList.contains('open') ? '👆' : '👇';
+        }
+
+        // ========== DEBT CALCULATOR ==========
+        const countries = window.ZAKATY_DATA.COUNTRIES;
+
+        const YEMEN_RATES = window.ZAKATY_DATA.YEMEN_RATES;
+        let selectedCountry = null, selectedYemenCity = 'sanaa';
+        let goldPriceUSD = 85;
+
+        const $ = id => document.getElementById(id);
+
+        function populateDropdown() {
+            let html = '';
+            countries.forEach(c => html += `<option value="${c.code}">${c.name} (${c.currency})</option>`);
+            $('countrySelect').innerHTML = html;
+            $('countrySelect').value = 'YEM';
+            onCountryChange();
+        }
+
+        function onCountryChange() {
+            selectedCountry = countries.find(c => c.code === $('countrySelect').value);
+            if (selectedCountry.yemen) { $('yemenCityGroup').style.display = 'block'; selectYemenCity('sanaa'); }
+            else { $('yemenCityGroup').style.display = 'none'; }
+            updatePrices();
+        }
+
+        function selectYemenCity(city) {
+            selectedYemenCity = city;
+            $('btnSanaa').classList.toggle('active', city === 'sanaa');
+            $('btnAden').classList.toggle('active', city === 'aden');
+            updatePrices();
+        }
+
+        function getExchangeRate() {
+            if (!selectedCountry) return 1;
+            if (selectedCountry.yemen) return YEMEN_RATES[selectedYemenCity];
+            return selectedCountry.rate || 1;
+        }
+
+        async function fetchGoldPrice() {
+            try {
+                const r = await fetch('https://api.metals.live/v1/spot/gold', { signal: AbortSignal.timeout(4000) });
+                const d = await r.json();
+                if (Array.isArray(d) && d[0]?.price) {
+                    const p = parseFloat(d[0].price);
+                    if (p > 100) return Math.round((p / 31.1035) * 100) / 100;
+                }
+            } catch(e) {}
+            return null;
+        }
+
+        function updatePrices() {
+            if (!selectedCountry) return;
+            const rate = getExchangeRate();
+            const localGold = goldPriceUSD * rate;
+            const nisab = localGold * 85;
+            $('localGoldPrice').textContent = localGold.toFixed(2) + ' ' + selectedCountry.currency;
+            $('localNisab').textContent = nisab.toFixed(2) + ' ' + selectedCountry.currency;
+        }
+
+        function calculateDebtZakat() {
+            if (!selectedCountry) { alert('اختر الدولة'); return; }
+            const assets = parseFloat($('totalAssets').value) || 0;
+            const debt = parseFloat($('totalDebt').value) || 0;
+            const rate = getExchangeRate();
+            const currency = selectedCountry.currency;
+            const nisab = goldPriceUSD * rate * 85;
+            const netWorth = assets - debt;
+
+            let html = `<div class="result-item"><span>إجمالي المال</span><span>${assets.toFixed(2)} ${currency}</span></div>`;
+            html += `<div class="result-item"><span>الديون المستحقة</span><span>${debt.toFixed(2)} ${currency}</span></div>`;
+            html += `<div class="result-item"><span>صافي المال بعد خصم الديون</span><span>${netWorth.toFixed(2)} ${currency}</span></div>`;
+            html += `<div class="result-item"><span>النصاب (85غ ذهب)</span><span>${nisab.toFixed(2)} ${currency}</span></div>`;
+
+            if (netWorth >= nisab) {
+                const zakat = netWorth * 0.025;
+                html += `<div class="result-item"><span>الزكاة الواجبة (2.5%)</span><span class="highlight">${zakat.toFixed(2)} ${currency}</span></div>`;
+            } else {
+                html += `<div class="result-item"><span>الزكاة</span><span style="color:var(--red)">لا تجب الزكاة (لم يبلغ النصاب)</span></div>`;
+            }
+
+            $('debtResultContent').innerHTML = html;
+            $('debtResult').style.display = 'block';
+        }
+
+        // Init
+        populateDropdown();
+        fetchGoldPrice().then(p => { if (p) goldPriceUSD = p; updatePrices(); });
+    </script>
+<footer class="zakaty-footer">
+        تطبيق <strong>زكاتي</strong> مفتوح المصدر •
+        <a href="https://github.com/Abdullahalnahari/zakaty" target="_blank" rel="noopener noreferrer">GitHub</a>
+        • <a href="../index.html">العودة للرئيسية</a>
+    </footer>
+</body>
+</html>
